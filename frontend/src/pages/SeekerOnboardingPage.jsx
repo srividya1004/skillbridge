@@ -225,7 +225,7 @@ export default function SeekerOnboardingPage() {
               <FormField
                 id="skills"
                 label="Manual skills (comma-separated)"
-                hint="Resume upload & automated extraction will be enabled in Stage 2."
+                hint="Resume upload & automated extraction are coming soon."
               >
                 <input
                   id="skills"
@@ -244,10 +244,10 @@ export default function SeekerOnboardingPage() {
                 <div className="flex items-center gap-2">
                   <FileUp className="h-4 w-4 text-[var(--sb-blue)]" />
                   <h2 className="text-sm font-bold text-[var(--sb-text)]">Resume Upload (Optional)</h2>
-                  <StatusBadge tone="neutral">Stage 2</StatusBadge>
+                  <StatusBadge tone="neutral">Coming soon</StatusBadge>
                 </div>
                 <p className="text-xs text-[var(--sb-text-muted)]">
-                  PDF/DOCX parsing and spaCy skill extraction are scheduled for Stage 2. You can save your manual profile now.
+                  PDF/DOCX parsing and automated skill extraction are not yet enabled. You can save your manual profile now.
                 </p>
               </div>
             </Card>

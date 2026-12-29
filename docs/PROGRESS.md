@@ -24,7 +24,7 @@ The milestone list is consolidated from earlier planning discussions; this perce
 
 ## Actual project status
 Implementation: Stage 1 foundation implemented locally (F01/F02 core vertical slice + F21/F22 deployment/security foundation).
-Testing: Backend `pytest` 8/8 passed (mongomock fixture); live MongoDB Atlas connectivity, 7 collections/indexes, and live E2E auth/CSRF/onboarding/RBAC checks passed through Vite `/api/v1` proxy; frontend `eslint` 0 errors and `vite build` passed. Hosted URL checks remain pending.
+Testing: Backend `pytest` 8/8 passed; live MongoDB Atlas + E2E API checks passed; frontend `eslint` 0 errors, `vite build` passed (16.65s), and Playwright Chromium responsive suite passed across 14 viewport/theme combinations (320, 390, 768, 1024, 1366, 1440, 1920px in light/dark themes, 0 failures). Hosted URL checks remain pending.
 Deployment: 0% (config files `render.yaml` and `frontend/vercel.json` prepared; no public URL deployed yet).
 
 ## Daily delivery schedule
@@ -70,9 +70,9 @@ All F01–F22 from PRD start as Not started. For each requirement use status: Re
 Date / task: 2026-12-29 / Stage 1 Foundation
 Concept learned: Flask app factory, bounded MongoClient, Argon2id, HttpOnly+CSRF cookies, Vite+Tailwind+React DayPicker design system.
 Requirement IDs: F01, F02, F21, F22 (Stage 1 foundation)
-Commit: Local Git initialized (not committed/pushed yet)
-Commands and test outcomes: `pytest backend/tests -v` (8 passed); `npm run lint` (0 errors); `npm run build` (built in 29.91s); live MongoDB Atlas `/api/v1/health/ready` (`200 connected`), 7 collections/indexes verified, and live E2E registration/onboarding/CSRF/logout/login/pending-recruiter checks passed.
-Hosted URL / deployment evidence: Pending (requires MongoDB Atlas, Render, Vercel setup).
-Actual changes: Created backend app factory, health/auth/profile APIs, frontend design system, landing/auth/onboarding/role shells, CI and deploy configs, API/DATABASE/TESTING/DEPLOYMENT docs.
-Blocker and next step: Configure `MONGODB_URI`, Google OAuth, Brevo, and Render/Vercel accounts; run Playwright smoke and deploy Stage 1 pilot before Stage 2.
+Commit: `31a235f` (Stage 1 foundation) + Stage 1 final UI & Playwright responsive suite pushed to `main`
+Commands and test outcomes: `pytest backend/tests -v` (8 passed); `npm run lint` (0 errors); `npm run build` (built in 16.65s); `node tests/e2e/responsive.mjs` (Playwright Chromium: 14/14 viewport/theme checks passed across 320–1920px, 0 failures); live MongoDB Atlas `/api/v1/health/ready` (`200 connected`) and E2E auth/CSRF/onboarding/RBAC checks passed.
+Hosted URL / deployment evidence: Pending (Render/Vercel deployment next).
+Actual changes: Final UI refinement: borderless transparent `BrandLogo` with dark-mode halo, `1380px` `.sb-container`, 4-stage AI career pipeline hero graphic, unique per-feature graphical compositions, logo-free professional footer with copyright, role-specific `AuthPage` split panel, mobile-first spacing, and Playwright responsive test suite.
+Blocker and next step: Deploy Stage 1 pilot to Render Free + Vercel Hobby, configure optional Google OAuth / Brevo if desired, then proceed to Stage 2 after review.
 Confirmed changes (user approval only): Normalized `*.md.md` doc filenames to `*.md`.

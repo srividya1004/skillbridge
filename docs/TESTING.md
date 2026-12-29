@@ -29,6 +29,11 @@
   - Synthetic `recruiter` register (`201`, `verification_status="pending"`), `GET /recruiter/jobs` (`403 RECRUITER_NOT_APPROVED`).
   - Synthetic test records cleaned up after verification (`0` remaining).
 
-## 4. Pending Verification (Next Step)
+## 4. Independent Playwright Chromium Responsive UI Suite
+- **Command**: `Set-Location frontend; node tests/e2e/responsive.mjs`
+- **Viewports**: `320px`, `390px`, `768px`, `1024px`, `1366px`, `1440px`, `1920px` in both `light` and `dark` themes (`14` combinations).
+- **Result**: **14/14 passed, 0 failures**. Verified zero horizontal overflow, visible header logo (`naturalWidth > 0`), zero footer logos + copyright present, visible `h1`, mobile hamburger menu at `320px`/`390px`, Auth role toggle (`Job Seeker` / `Recruiter`) + disabled unconfigured Google Sign-In button, and accessibility labels.
+
+## 5. Pending Verification (Next Step)
 - Live Google OAuth & Brevo email smoke tests (unconfigured in `.env`).
-- Public Render/Vercel HTTPS deployment smoke test and Playwright E2E against hosted URL.
+- Public Render/Vercel HTTPS deployment smoke test.

@@ -2,6 +2,10 @@
 @import "./styles/tokens.css";
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   html,
   body {
     background-color: var(--sb-bg);
@@ -22,6 +26,36 @@
   }
 }
 
+.sb-container {
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+  max-width: 1380px;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .sb-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .sb-container {
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  .sb-container {
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+
 .sb-glass {
   background: var(--sb-glass);
   backdrop-filter: blur(12px);
@@ -37,6 +71,30 @@
 
 .sb-transition {
   transition: all var(--sb-duration) var(--sb-ease);
+}
+
+@keyframes sb-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes sb-dash {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+.sb-animate-float {
+  animation: sb-float 5.5s ease-in-out infinite;
+}
+
+.sb-animate-dash {
+  animation: sb-dash 4s linear infinite;
 }
 
 /* Custom styling for react-day-picker v9 */

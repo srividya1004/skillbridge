@@ -24,7 +24,7 @@ export function SeekerDashboard() {
           <div>
             <h1 className="text-2xl font-bold text-[var(--sb-text)]">Welcome, {user?.name}</h1>
             <p className="text-sm text-[var(--sb-text-muted)]">
-              Stage 1 foundation active. Complete your profile and privacy preferences.
+              Manage your career profile, target roles, and discovery privacy preferences.
             </p>
           </div>
           <Link to="/seeker/onboarding">
@@ -57,8 +57,8 @@ export function SeekerDashboard() {
 
         <EmptyState
           icon={Construction}
-          title="Stage 2+ Modules Pending"
-          description="Resume Analyzer, ATS Checker, Job Explorer, Skill Gaps, Roadmap, and SkillBridge AI will be enabled in upcoming stages. No placeholder scores are shown."
+          title="Additional Career Tools Coming Soon"
+          description="Resume Analyzer, ATS Checker, Job Explorer, Skill Gaps, Roadmap, and SkillBridge AI are not yet enabled. No placeholder scores are shown."
         />
       </div>
     </AppShell>
@@ -130,7 +130,7 @@ export function AdminDashboard() {
           <div>
             <h1 className="text-2xl font-bold text-[var(--sb-text)]">Admin Console</h1>
             <p className="text-sm text-[var(--sb-text-muted)]">
-              Stage 1 foundation active. Admin accounts are provisioned via CLI only.
+              Platform administration overview.
             </p>
           </div>
           <StatusBadge tone="info">
@@ -140,8 +140,8 @@ export function AdminDashboard() {
 
         <EmptyState
           icon={UserCheck}
-          title="Admin Management Modules Pending"
-          description="Recruiter approvals, job moderation, taxonomy, resources, and audit dashboards will be implemented in Stage 4."
+          title="Admin Management Modules Coming Soon"
+          description="Recruiter approvals, job moderation, taxonomy, resources, and audit dashboards are not yet enabled."
         />
       </div>
     </AppShell>
@@ -153,8 +153,8 @@ export function PendingFeaturePage({ title }) {
     <AppShell>
       <EmptyState
         icon={Lock}
-        title={`${title} — Development Pending`}
-        description="This feature is scheduled for a later stage and is intentionally disabled in Stage 1."
+        title={`${title} — Coming Soon`}
+        description="This module is not yet enabled in the current release."
       />
     </AppShell>
   );
@@ -163,13 +163,13 @@ export function PendingFeaturePage({ title }) {
 export function LegalPage({ title }) {
   return (
     <PublicLayout>
-      <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-        <Card>
+      <div className="sb-container py-14">
+        <Card className="max-w-3xl">
           <h1 className="text-2xl font-bold text-[var(--sb-text)]">{title}</h1>
           <p className="mt-3 text-sm leading-relaxed text-[var(--sb-text-muted)]">
-            SkillBridge is an academic career intelligence pilot. Private user resumes, profiles,
-            and conversations are never shared without explicit user consent, and profiles remain
-            private by default.
+            SkillBridge is a privacy-first career intelligence platform. Private user resumes,
+            profiles, and conversations are never shared without explicit user consent, and profiles
+            remain private by default.
           </p>
         </Card>
       </div>

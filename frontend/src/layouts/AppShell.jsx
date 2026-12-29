@@ -147,7 +147,7 @@ export default function AppShell({ children }) {
       {/* Desktop Sidebar */}
       <aside
         className={`sb-transition hidden border-r border-[var(--sb-border)] bg-[var(--sb-surface)] lg:flex lg:flex-col ${
-          collapsed ? "w-18" : "w-64"
+          collapsed ? "w-18" : "w-68"
         }`}
       >
         <div className="flex h-16 items-center justify-between border-b border-[var(--sb-border)] px-3">
@@ -190,7 +190,7 @@ export default function AppShell({ children }) {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sb-glass sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[var(--sb-border)] px-4 sm:px-6">
+        <header className="sb-glass sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[var(--sb-border)] px-4 sm:px-6 lg:px-10">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -200,9 +200,7 @@ export default function AppShell({ children }) {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <span className="text-sm font-semibold text-[var(--sb-text)]">
-              {user?.name}
-            </span>
+            <span className="text-sm font-semibold text-[var(--sb-text)]">{user?.name}</span>
             <StatusBadge tone="info">{user?.role?.replace("_", " ")}</StatusBadge>
           </div>
 
@@ -219,7 +217,7 @@ export default function AppShell({ children }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6">{children}</main>
+        <main className="mx-auto w-full max-w-[1380px] flex-1 p-4 sm:p-6 lg:px-10">{children}</main>
       </div>
     </div>
   );
