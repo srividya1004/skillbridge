@@ -62,6 +62,7 @@ class TestingConfig(BaseConfig):
     TESTING = True
     SECRET_KEY = "test-secret-key-do-not-use-in-production"
     SECRET_KEY_CONFIGURED = True
+    MONGODB_URI = ""
     MONGODB_DB_NAME = os.getenv("MONGODB_TEST_DB_NAME", "skillbridge_test")
     SESSION_COOKIE_SECURE = False
     RATE_LIMIT_AUTH_MAX = 100

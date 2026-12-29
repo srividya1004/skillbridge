@@ -8,6 +8,12 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   const refreshUser = useCallback(async () => {
+    if (!document.cookie.includes("sb_csrf=")) {
+      setUser(null);
+      setMemoryCsrfToken("");
+      setLoading(false);
+      return null;
+    }
     try {
       const data = await apiRequest("/auth/me");
       setUser(data.user);

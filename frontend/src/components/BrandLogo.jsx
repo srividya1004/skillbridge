@@ -6,8 +6,8 @@ export default function BrandLogo({ size = "md", onDark = false, className = "" 
   };
 
   const darkVisibilityFilter = onDark
-    ? "[filter:drop-shadow(0_0_1px_rgba(255,255,255,0.95))_drop-shadow(0_0_10px_rgba(245,248,252,0.55))]"
-    : "dark:[filter:drop-shadow(0_0_1px_rgba(255,255,255,0.9))_drop-shadow(0_0_8px_rgba(245,248,252,0.45))]";
+    ? "[filter:drop-shadow(0_0_2px_rgba(255,255,255,0.98))_drop-shadow(0_0_12px_rgba(245,248,252,0.85))]"
+    : "dark:[filter:drop-shadow(0_0_2px_rgba(255,255,255,0.98))_drop-shadow(0_0_12px_rgba(245,248,252,0.85))]";
 
   return (
     <img

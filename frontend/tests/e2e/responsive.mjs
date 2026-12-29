@@ -1,9 +1,15 @@
 import { chromium } from "playwright";
+import path from "node:path";
 
 const BASE_URL = process.env.E2E_BASE_URL || "http://localhost:5173";
+const SCREENSHOT_DIR =
+  process.env.E2E_SCREENSHOT_DIR ||
+  "C:\\Users\\sagar\\.gemini\\antigravity\\brain\\4f188b45-783f-4385-935e-c40d3dd41386";
+
 const VIEWPORTS = [
   { width: 320, height: 700 },
   { width: 390, height: 844 },
+  { width: 457, height: 844 },
   { width: 768, height: 1024 },
   { width: 1024, height: 768 },
   { width: 1366, height: 768 },
@@ -26,9 +32,7 @@ async function run() {
         page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
         page.on("console", (msg) => {
           if (msg.type() === "error") {
-            const txt = msg.text();
-            if (txt.includes("401 (UNAUTHORIZED)")) return;
-            errors.push(`console.error: ${txt}`);
+            errors.push(`console.error: ${msg.text()}`);
           }
         });
         page.on("response", (res) => {
@@ -43,7 +47,24 @@ async function run() {
 
         // 1. Landing Page
         await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
-        await page.waitForTimeout(250);
+
+        // Scroll down incrementally so lazy-loaded WebP images load & can be verified
+        await page.evaluate(async () => {
+          for (let y = 0; y <= document.body.scrollHeight; y += 500) {
+            window.scrollTo({ top: y, behavior: "instant" });
+            await new Promise((r) => setTimeout(r, 80));
+          }
+          window.scrollTo({ top: 0, behavior: "instant" });
+        });
+        await page.waitForTimeout(300);
+
+        // Capture requested desktop (1440) and mobile (390) screenshots in both themes
+        if (vp.width === 1440 || vp.width === 390) {
+          const tag = vp.width === 1440 ? "desktop" : "mobile";
+          const filePath = path.join(SCREENSHOT_DIR, `landing_${tag}_${theme}_${vp.width}.png`);
+          await page.screenshot({ path: filePath, fullPage: true });
+          console.log(`SAVED_SCREENSHOT: ${filePath}`);
+        }
 
         const landingResult = await page.evaluate(() => {
           const overflow = document.documentElement.scrollWidth > window.innerWidth;
@@ -53,6 +74,10 @@ async function run() {
             headerImg.complete &&
             headerImg.naturalWidth > 0 &&
             headerImg.getBoundingClientRect().width > 0;
+          const allImgs = [...document.querySelectorAll("img")];
+          const brokenImgs = allImgs
+            .filter((i) => !i.complete || i.naturalWidth === 0)
+            .map((i) => i.getAttribute("src"));
           const footerImgs = document.querySelectorAll("footer img").length;
           const footerText = document.querySelector("footer")?.innerText || "";
           const h1 = document.querySelector("h1");
@@ -61,14 +86,14 @@ async function run() {
           const unlabelledButtons = [...document.querySelectorAll("button")].filter(
             (b) => !b.innerText.trim() && !b.getAttribute("aria-label")
           ).length;
-          const missingAlts = [...document.querySelectorAll("img")].filter(
-            (i) => !i.getAttribute("alt")?.trim()
-          ).length;
+          const missingAlts = allImgs.filter((i) => !i.getAttribute("alt")?.trim()).length;
           return {
             overflow,
             scrollWidth: document.documentElement.scrollWidth,
             innerWidth: window.innerWidth,
             headerLogoOk,
+            totalImgs: allImgs.length,
+            brokenImgs,
             footerImgs,
             hasCopyright: footerText.includes("All rights reserved"),
             h1Ok,
@@ -82,14 +107,17 @@ async function run() {
           failures.push(`[${theme} ${vp.width}px] Landing horizontal overflow: ${landingResult.scrollWidth} > ${landingResult.innerWidth}`);
         }
         if (!landingResult.headerLogoOk) failures.push(`[${theme} ${vp.width}px] Header logo not visible`);
+        if (landingResult.brokenImgs.length > 0) {
+          failures.push(`[${theme} ${vp.width}px] Broken images: ${landingResult.brokenImgs.join(", ")}`);
+        }
         if (landingResult.footerImgs !== 0) failures.push(`[${theme} ${vp.width}px] Footer contains ${landingResult.footerImgs} images (expected 0)`);
         if (!landingResult.hasCopyright) failures.push(`[${theme} ${vp.width}px] Footer missing copyright`);
         if (!landingResult.h1Ok) failures.push(`[${theme} ${vp.width}px] Landing h1 missing or zero-size`);
         if (landingResult.unlabelledButtons > 0) failures.push(`[${theme} ${vp.width}px] ${landingResult.unlabelledButtons} unlabelled buttons`);
         if (landingResult.missingAlts > 0) failures.push(`[${theme} ${vp.width}px] ${landingResult.missingAlts} imgs missing alt`);
 
-        // Mobile hamburger check at <= 390px
-        if (vp.width <= 390) {
+        // Mobile hamburger check at <= 457px
+        if (vp.width <= 457) {
           await page.getByRole("button", { name: "Open menu" }).click();
           const mobileNavVisible = await page.getByRole("navigation", { name: "Mobile navigation" }).isVisible();
           if (!mobileNavVisible) failures.push(`[${theme} ${vp.width}px] Mobile menu did not open`);

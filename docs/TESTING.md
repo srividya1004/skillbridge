@@ -31,8 +31,9 @@
 
 ## 4. Independent Playwright Chromium Responsive UI Suite
 - **Command**: `Set-Location frontend; node tests/e2e/responsive.mjs`
-- **Viewports**: `320px`, `390px`, `768px`, `1024px`, `1366px`, `1440px`, `1920px` in both `light` and `dark` themes (`14` combinations).
-- **Result**: **14/14 passed, 0 failures**. Verified zero horizontal overflow, visible header logo (`naturalWidth > 0`), zero footer logos + copyright present, visible `h1`, mobile hamburger menu at `320px`/`390px`, Auth role toggle (`Job Seeker` / `Recruiter`) + disabled unconfigured Google Sign-In button, and accessibility labels.
+- **Viewports**: `320px`, `390px`, `457px`, `768px`, `1024px`, `1366px`, `1440px`, `1920px` in both `light` and `dark` themes (`16` combinations).
+- **Result**: **16/16 passed, 0 failures**. Verified zero horizontal overflow, visible header logo (`naturalWidth > 0`), all 6 WebP 3D illustrations loaded (`naturalWidth > 0`, lazy-loaded below fold), zero footer logos + copyright present, visible `h1`, mobile hamburger menu at `320px`/`390px`/`457px`, Auth role toggle (`Job Seeker` / `Recruiter`) + disabled unconfigured Google Sign-In button, **zero browser console errors** (fixed unauthenticated `/auth/me` `401` noise in `AuthContext.jsx`), and accessible labels.
+- **Visual Screenshots Captured**: `landing_desktop_light_1440.png`, `landing_desktop_dark_1440.png`, `landing_mobile_light_390.png`, `landing_mobile_dark_390.png`.
 
 ## 5. Pending Verification (Next Step)
 - Live Google OAuth & Brevo email smoke tests (unconfigured in `.env`).

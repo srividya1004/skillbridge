@@ -6,6 +6,11 @@
 - **Database**: MongoDB Atlas Free (M0, `512 MB` storage limit).
 - **Same-Origin `/api` Routing**: `frontend/vercel.json` proxies `/api/:path*` to the Render backend URL so `HttpOnly` `sb_session` and `sb_csrf` cookies remain same-origin (`SameSite=Lax; Secure`). Update `REPLACE_WITH_RENDER_SERVICE.onrender.com` in `frontend/vercel.json` once your Render service URL is created.
 
+## Environment Separation (Dev vs. Pilot vs. Test)
+- **Local Development (`.env`)**: `MONGODB_DB_NAME=skillbridge_dev` (keeps local development data isolated from the public pilot).
+- **Automated Tests (`pytest`)**: `MONGODB_TEST_DB_NAME=skillbridge_test` (or `mongomock` isolated fixtures).
+- **Public Pilot (`render.yaml`)**: `MONGODB_DB_NAME=skillbridge_pilot` (Render Free production environment).
+
 ## Required Manual Setup (User Action)
 1. **MongoDB Atlas**: Create free M0 cluster, create DB user, allow network access (`0.0.0.0/0` for Render dynamic IPs), copy `MONGODB_URI` into `.env` (local) and Render Environment Variables.
 2. **Render Free**: Connect GitHub repo, deploy using `render.yaml`, set `MONGODB_URI`, `CORS_ORIGINS`, `APP_PUBLIC_URL`.
