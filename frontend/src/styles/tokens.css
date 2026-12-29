@@ -1,0 +1,53 @@
+:root {
+  /* Brand palette from SkillBridge Gradient Arch Logo */
+  --sb-navy: #063b65;
+  --sb-blue: #087db4;
+  --sb-blue-accessible: #06628e;
+  --sb-cyan: #00a9c5;
+  --sb-green: #10b981;
+  --sb-green-accessible: #059669;
+  --sb-lime: #b6d934;
+
+  /* Light theme surfaces & text */
+  --sb-bg: #f5f8fc;
+  --sb-surface: #ffffff;
+  --sb-surface-subtle: #eef4fb;
+  --sb-border: #d8e2ef;
+  --sb-text: #0b1424;
+  --sb-text-muted: #475569;
+  --sb-glass: rgba(255, 255, 255, 0.78);
+  --sb-shadow: 0 10px 30px -12px rgba(6, 59, 101, 0.14);
+
+  /* Typography */
+  --font-heading: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+
+  /* Motion */
+  --sb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sb-duration: 200ms;
+}
+
+[data-theme="dark"] {
+  --sb-bg: #0b1424;
+  --sb-surface: #17263b;
+  --sb-surface-subtle: #1e314b;
+  --sb-border: #2a4060;
+  --sb-text: #f1f5f9;
+  --sb-text-muted: #94a3b8;
+  --sb-glass: rgba(23, 38, 59, 0.78);
+  --sb-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sb-duration: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

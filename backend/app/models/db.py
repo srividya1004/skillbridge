@@ -1,0 +1,62 @@
+from pymongo import ASCENDING, DESCENDING, MongoClient
+from pymongo.errors import PyMongoError
+
+
+def create_mongo_client(uri: str):
+    """Create a single bounded MongoClient per process. Never falls back to in-memory DB."""
+    if not uri:
+        return None
+    return MongoClient(
+        uri,
+        maxPoolSize=10,
+        minPoolSize=1,
+        serverSelectionTimeoutMS=4000,
+        connectTimeoutMS=4000,
+        socketTimeoutMS=8000,
+        retryWrites=True,
+    )
+
+
+def check_db_health(client, db_name: str):
+    if client is None:
+        return False, "MONGODB_URI is not configured"
+    try:
+        client.admin.command("ping")
+        _ = client[db_name].name
+        return True, "connected"
+    except PyMongoError as exc:
+        return False, f"database unreachable: {type(exc).__name__}"
+
+
+def ensure_indexes(db):
+    """Create required unique and query indexes for Stage 1 collections."""
+    if db is None:
+        return
+
+    # users
+    db.users.create_index([("email_normalized", ASCENDING)], unique=True, name="uniq_email_normalized")
+    db.users.create_index([("google_sub", ASCENDING)], unique=True, sparse=True, name="uniq_google_sub_sparse")
+    db.users.create_index([("role", ASCENDING), ("status", ASCENDING)], name="idx_role_status")
+
+    # sessions (TTL auto-cleanup on expires_at)
+    db.sessions.create_index([("token_hash", ASCENDING)], unique=True, name="uniq_session_token_hash")
+    db.sessions.create_index([("user_id", ASCENDING)], name="idx_session_user_id")
+    db.sessions.create_index([("expires_at", ASCENDING)], expireAfterSeconds=0, name="ttl_session_expires")
+
+    # auth_tokens (verification / password reset)
+    db.auth_tokens.create_index([("token_hash", ASCENDING)], unique=True, name="uniq_auth_token_hash")
+    db.auth_tokens.create_index([("user_id", ASCENDING), ("purpose", ASCENDING)], name="idx_auth_token_user_purpose")
+    db.auth_tokens.create_index([("expires_at", ASCENDING)], expireAfterSeconds=0, name="ttl_auth_token_expires")
+
+    # job_seeker_profiles
+    db.job_seeker_profiles.create_index([("user_id", ASCENDING)], unique=True, name="uniq_seeker_user_id")
+
+    # recruiter_profiles
+    db.recruiter_profiles.create_index([("user_id", ASCENDING)], unique=True, name="uniq_recruiter_user_id")
+    db.recruiter_profiles.create_index([("verification_status", ASCENDING)], name="idx_recruiter_verification")
+
+    # companies
+    db.companies.create_index([("name_normalized", ASCENDING)], name="idx_company_name_norm")
+
+    # audit_logs
+    db.audit_logs.create_index([("actor_id", ASCENDING), ("created_at", DESCENDING)], name="idx_audit_actor_time")

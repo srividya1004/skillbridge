@@ -1,0 +1,25 @@
+# SkillBridge — API Documentation (Stage 1)
+Base URL: `/api/v1`  
+Response envelope:
+- Success: `{"data": <object|array>, "meta": <object>}`
+- Error: `{"error": {"code": "<CODE>", "message": "<human message>", "request_id": "<id>", "details": <object>}}`
+
+## Health
+- `GET /api/v1/health/live` — Liveness probe (`200`).
+- `GET /api/v1/health/ready` — Readiness probe (`200` when MongoDB is configured and reachable; `503 SERVICE_UNAVAILABLE` otherwise). Includes `google_oauth` and `email_brevo` configuration status.
+
+## Authentication & Sessions
+- `GET /api/v1/auth/providers` — Returns `{google_oauth, email_brevo}` configuration flags (no secrets).
+- `POST /api/v1/auth/register` — Registers `job_seeker` or `recruiter` (`201`). Rejects `admin` (`403 FORBIDDEN_ROLE`), duplicate email (`409 EMAIL_EXISTS`), or weak password (`400 VALIDATION_ERROR`). Sets `HttpOnly` `sb_session` cookie and `sb_csrf` cookie.
+- `POST /api/v1/auth/login` — Authenticates email/password (`200`). Generic `401 INVALID_CREDENTIALS` on mismatch; `403 ACCOUNT_SUSPENDED` if suspended.
+- `POST /api/v1/auth/logout` — Authenticated + CSRF (`X-CSRF-Token`). Revokes session in MongoDB and clears cookies (`200`).
+- `GET /api/v1/auth/me` — Authenticated (`200`). Returns current user, role, profile summary, and `csrf_token`.
+- `GET /api/v1/auth/google/start`, `GET /api/v1/auth/google/callback` — Returns `503 INTEGRATION_UNCONFIGURED` until Google OAuth env vars are set.
+- `POST /api/v1/auth/forgot-password`, `POST /api/v1/auth/verify` — Returns `503 INTEGRATION_UNCONFIGURED` until Brevo env vars are set.
+
+## Profiles & RBAC (Stage 1)
+- `GET /api/v1/users/me/profile` — `job_seeker` only (`200`).
+- `PATCH /api/v1/users/me/profile` — `job_seeker` + CSRF (`200`). Updates `career_stage`, `target_roles`, `other_role`, `location`, `work_modes`, `skills`, `availability_date`, `visibility`, `onboarding_completed`.
+- `PATCH /api/v1/users/me/privacy` — `job_seeker` + CSRF (`200`). Toggles `visibility` (defaults to `false`).
+- `GET /api/v1/recruiter/company` — `recruiter` only (`200`). Returns company details and `verification_status`.
+- `GET /api/v1/recruiter/jobs` — Approved `recruiter` only (`403 RECRUITER_NOT_APPROVED` while `pending`).

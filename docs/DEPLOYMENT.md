@@ -1,0 +1,16 @@
+# SkillBridge — Deployment Guide (Stage 1 Pilot)
+
+## Architecture & Origin Strategy
+- **Frontend**: Vercel Hobby (`frontend/`, root directory `frontend`).
+- **Backend**: Render Free (`render.yaml`, Gunicorn `gthread` with 1 worker and 4 threads, `512 MB` RAM limit, 15-min idle sleep).
+- **Database**: MongoDB Atlas Free (M0, `512 MB` storage limit).
+- **Same-Origin `/api` Routing**: `frontend/vercel.json` proxies `/api/:path*` to the Render backend URL so `HttpOnly` `sb_session` and `sb_csrf` cookies remain same-origin (`SameSite=Lax; Secure`). Update `REPLACE_WITH_RENDER_SERVICE.onrender.com` in `frontend/vercel.json` once your Render service URL is created.
+
+## Required Manual Setup (User Action)
+1. **MongoDB Atlas**: Create free M0 cluster, create DB user, allow network access (`0.0.0.0/0` for Render dynamic IPs), copy `MONGODB_URI` into `.env` (local) and Render Environment Variables.
+2. **Render Free**: Connect GitHub repo, deploy using `render.yaml`, set `MONGODB_URI`, `CORS_ORIGINS`, `APP_PUBLIC_URL`.
+3. **Vercel Hobby**: Connect GitHub repo with Root Directory = `frontend`, update `frontend/vercel.json` destination to your Render URL.
+4. **Admin Bootstrap**: Run `python -m app.utils.bootstrap_admin` locally (with `.env` pointing to Atlas) or in Render Shell with `ADMIN_BOOTSTRAP_EMAIL` and `ADMIN_BOOTSTRAP_PASSWORD` set.
+5. **Optional Stage 1 Integrations**:
+   - **Google OAuth**: Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` on Render.
+   - **Brevo Email**: Set `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME` on Render.

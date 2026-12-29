@@ -1,0 +1,55 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+
+@layer base {
+  html,
+  body {
+    background-color: var(--sb-bg);
+    color: var(--sb-text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color var(--sb-duration) var(--sb-ease),
+      color var(--sb-duration) var(--sb-ease);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+  }
+}
+
+.sb-glass {
+  background: var(--sb-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--sb-border);
+}
+
+.sb-surface {
+  background-color: var(--sb-surface);
+  border: 1px solid var(--sb-border);
+  box-shadow: var(--sb-shadow);
+}
+
+.sb-transition {
+  transition: all var(--sb-duration) var(--sb-ease);
+}
+
+/* Custom styling for react-day-picker v9 */
+.sb-rdp {
+  --rdp-accent-color: var(--sb-blue);
+  --rdp-accent-background-color: rgba(8, 125, 180, 0.14);
+  font-family: var(--font-body);
+  color: var(--sb-text);
+}
+.sb-rdp .rdp-dropdown {
+  background-color: var(--sb-surface);
+  color: var(--sb-text);
+  border: 1px solid var(--sb-border);
+  border-radius: 0.5rem;
+  padding: 0.15rem 0.35rem;
+}

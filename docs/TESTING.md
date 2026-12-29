@@ -1,0 +1,34 @@
+# SkillBridge — Testing & Verification Log (Stage 1)
+
+## 1. Backend Unit & API Tests (`pytest`)
+- **Command**: `.\.venv\Scripts\python.exe -m pytest backend\tests -v`
+- **Environment**: Python `3.14.7`, `pytest 8.3.4`, `mongomock 4.3.0` (test-only fixture; production code has no in-memory DB fallback).
+- **Result**: **8 passed, 0 failed** (1.63s).
+  - `test_health_live`: `200` liveness envelope verified.
+  - `test_health_ready_fails_when_db_unconfigured`: `503 SERVICE_UNAVAILABLE` verified when `MONGODB_URI` is unset.
+  - `test_public_admin_registration_rejected`: `403 FORBIDDEN_ROLE` verified when registering `role="admin"`.
+  - `test_register_login_csrf_and_logout_flow`: `201` registration, private-default `visibility: false`, `409` duplicate email, `403 CSRF_MISSING` without `X-CSRF-Token`, `200` logout with CSRF, and `401` session revocation verified.
+  - `test_generic_login_error_and_nosql_rejection`: `401 INVALID_CREDENTIALS` generic error and `400` NoSQL `$ne` operator rejection verified.
+  - `test_pending_recruiter_restricted_from_jobs`: `201` recruiter registration (`pending`), `200 /recruiter/company`, `403 RECRUITER_NOT_APPROVED` on `/recruiter/jobs` verified.
+  - `test_unconfigured_oauth_and_email_report_honestly`: `503 INTEGRATION_UNCONFIGURED` verified for unconfigured Google OAuth and Brevo email.
+  - `test_seeker_onboarding_and_privacy_isolation`: `job_seeker` profile onboarding update, privacy opt-in toggle, and `403` isolation from `/recruiter/company` verified.
+
+## 2. Frontend Lint & Production Build
+- **Command**: `Set-Location frontend; npm run lint; npm run build`
+- **Environment**: Node `v24.18.1`, npm `11.16.0`, Vite `6.4.6`.
+- **Result**:
+  - `npm run lint`: **Passed (0 errors, 2 fast-refresh warnings in `AuthContext.jsx` and `ThemeContext.jsx`)**.
+  - `npm run build`: **Passed** (`dist/index.html`, `dist/assets/index-BuZgky6-.css` 41.29 kB, `dist/assets/index-BM-NMkb0.js` 441.34 kB in 29.91s).
+
+## 3. Live MongoDB Atlas & Same-Origin Proxy Verification
+- **MongoDB Atlas Connectivity & Indexes**: Verified `check_db_health` (`True connected`) and all 7 Stage 1 collections with unique/TTL/query indexes (`users`, `sessions`, `auth_tokens`, `job_seeker_profiles`, `recruiter_profiles`, `companies`, `audit_logs`).
+- **Live End-to-End API Flow via Vite Proxy (`http://localhost:5173/api/v1` → `http://127.0.0.1:5000`)**:
+  - `GET /` (`200`), `GET /api/v1/health/live` (`200`), `GET /api/v1/health/ready` (`200 connected`).
+  - `POST /api/v1/auth/register` with `role="admin"` → `403 FORBIDDEN_ROLE`.
+  - Synthetic `job_seeker` register (`201`, `visibility=False`, `sb_session` + `sb_csrf` cookies), `PATCH /users/me/profile` onboarding with `X-CSRF-Token` (`200`), cross-role `GET /recruiter/company` (`403`), logout without CSRF (`403`), logout with CSRF (`200`), `/auth/me` revoked (`401`), login (`200`).
+  - Synthetic `recruiter` register (`201`, `verification_status="pending"`), `GET /recruiter/jobs` (`403 RECRUITER_NOT_APPROVED`).
+  - Synthetic test records cleaned up after verification (`0` remaining).
+
+## 4. Pending Verification (Next Step)
+- Live Google OAuth & Brevo email smoke tests (unconfigured in `.env`).
+- Public Render/Vercel HTTPS deployment smoke test and Playwright E2E against hosted URL.

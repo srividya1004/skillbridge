@@ -1,0 +1,14 @@
+# SkillBridge — Database Schema & Indexes (Stage 1)
+Database: MongoDB Atlas via PyMongo (`MongoClient` with `maxPoolSize=10`, `minPoolSize=1`, `serverSelectionTimeoutMS=4000`).  
+No production in-memory database fallback is permitted.
+
+## Stage 1 Collections & Indexes (`backend/app/models/db.py`)
+| Collection | Key Fields | Indexes |
+|---|---|---|
+| `users` | `name`, `email`, `email_normalized`, `password_hash`, `role` (`job_seeker` \| `recruiter` \| `admin`), `status` (`active` \| `suspended`), `email_verified`, `google_sub`, `created_at`, `updated_at` | Unique `email_normalized`; Unique sparse `google_sub`; Compound `(role, status)` |
+| `sessions` | `user_id`, `token_hash`, `csrf_token`, `revoked`, `created_at`, `expires_at` | Unique `token_hash`; `user_id`; TTL on `expires_at` (`expireAfterSeconds=0`) |
+| `auth_tokens` | `user_id`, `token_hash`, `purpose`, `expires_at` | Unique `token_hash`; `(user_id, purpose)`; TTL on `expires_at` |
+| `job_seeker_profiles` | `user_id`, `career_stage`, `target_roles`, `other_role`, `location`, `preferred_industries`, `work_modes`, `skills`, `availability_date`, `visibility` (default `false`), `onboarding_completed`, `resume_status` | Unique `user_id` |
+| `recruiter_profiles` | `user_id`, `company_name`, `company_website`, `verification_status` (default `pending`), `correction_reason` | Unique `user_id`; `verification_status` |
+| `companies` | `name`, `name_normalized`, `industry_id`, `website`, `verified` | `name_normalized` |
+| `audit_logs` | `actor_id`, `role`, `operation`, `target_id`, `outcome`, `created_at` | `(actor_id, created_at)` |
