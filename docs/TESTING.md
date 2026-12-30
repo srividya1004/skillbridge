@@ -185,6 +185,19 @@
   - Google Search Console meta tag (`VdU9mQ1fQZ4oMZpblguoZMv4VYQz6Ja4N2J5cCno9M4`) preserved on `/`.
   - `/privacy` and `/terms` (`200`, `0` overflow, `0` console/page errors) accurately reflect `local_sie` mode and temporary external Gemini disablement.
   - Auth, public `admin` block (`403`), cross-role isolation (`403`), AI Assistant (`provider_mode: "local_sie"` with zero outbound Gemini calls), notification preferences/outbox (`200`), and cron secret protection (`401`) passed; `2` synthetic users cleaned up from `skillbridge_pilot`.
+
+## 15. Stage 7 Phase D: Final Release Preparation & Verification (31 Dec 2026)
+- **Complete 3-Role End-to-End Functional + Bounded Concurrency (`stage7d_e2e_and_perf.py`)**:
+  - Admin login, `/admin/overview`, and recruiter approval (`PATCH /api/v1/admin/recruiters/<id>/verification`) passed.
+  - Approved recruiter job creation (`POST /api/v1/recruiter/jobs`), seeker `.docx` upload/analyze/confirm, General ATS, Skill Gaps, Roadmap, Learning Hub, Adaptive Assessment, opt-in candidate discovery, internal application (`POST /api/v1/applications`), shortlisting, and in-app notification passed.
+  - AI Assistant multi-intent query + confirmation-gated save-job action (`provider_mode: "local_sie"`) passed.
+  - Bounded 3-role concurrency (`6` parallel requests across Seeker, Recruiter, Admin): completed in `1.39s`, `p50=820ms`, `max=1381ms`, `0` errors; Flask RSS memory `222.1 MB` (within Render Free `512 MB` limit). **Scope note**: this is a bounded local concurrency smoke test, not proof of unlimited multi-user capacity; production throughput is constrained by Render Free (`512 MB` RAM, 1 Gunicorn worker / 4 threads, 15-min idle sleep) and Atlas M0 (`512 MB`). Cleaned up `3` synthetic users.
+- **Final Responsive UI Audit (`stage7d_ui_audit.mjs` + `stage7d_admin_ui_audit.mjs`)**: **`224/224` checks** across **`16` pages** (`11` public/Seeker/Recruiter pages = `154` checks + `5` Admin Console pages `/admin`, `/admin/recruiters`, `/admin/users`, `/admin/taxonomy`, `/admin/assistant` = `70` checks) at `320px`, `390px`, `768px`, `1024px`, `1366px`, `1440px`, and `1920px` in `light` & `dark` themes passed with `0` overflow and `0` console/page errors.
+- **Production Readiness & Pending Items**:
+  - Hosted GitHub Actions manual dispatch (`dry_run: true` supported) returned `users_checked=0, total_matched=0, sent=0, failed=0, retried=0, skipped_quota=0` without emailing real users.
+  - Controlled Brevo transactional email delivery verified (`201 Created` via `/v3/smtp/email` using an authorized test account; provider acceptance is distinct from confirmed human inbox placement).
+  - Manually accessible `res-finmod-cfi` verified as `access_type: "free_preview"` (`paid_note`: free articles/templates; full FMVA program is paid; automated HTTP `GET` returns `403` bot-protection).
+  - External Gemini remains disabled by default (`GEMINI_EXTERNAL_ENABLED=false`, `local_sie` active); Google OAuth branding approval and interactive physical browser mic/speaker voice testing remain pending manual items.
 - **Bounded Local Concurrency & Memory (`stage7c_perf_concurrency.py`)**:
   - `6` concurrent multi-role sessions (`job_seeker` + `recruiter`) against local Flask (`127.0.0.1:5000`) + Atlas `skillbridge_dev`: completed in `1.41s`, `p50=1069ms`, `max=1397ms`, `0` failures, `dry_run` cron dispatch `200`, Flask RSS memory `42.8 MB` (within Render Free `512 MB` limit).
 - **Database Catalog & Link Audit (`skillbridge_dev`)**: `7` reviewed multi-industry assessment skills (`digital marketing`, `financial modeling`, `java`, `javascript`, `python`, `sql`, `talent acquisition`) and `34` active learning resources with `0` non-HTTPS URLs.
