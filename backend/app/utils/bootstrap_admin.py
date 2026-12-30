@@ -31,8 +31,26 @@ def main():
         print(f"ERROR: ADMIN_BOOTSTRAP_PASSWORD invalid: {pw_msg}", file=sys.stderr)
         return 1
 
+    expected_db = os.getenv("BOOTSTRAP_EXPECTED_DB", "").strip()
+    if expected_db and db_name != expected_db:
+        print(f"ERROR: Effective database '{db_name}' does not match expected '{expected_db}'. Aborting.", file=sys.stderr)
+        return 1
+
     client = create_mongo_client(uri)
     db = client[db_name]
+
+    expected_user = os.getenv("BOOTSTRAP_EXPECTED_DB_USER", "").strip()
+    if expected_user:
+        conn_status = client.admin.command("connectionStatus")
+        auth_users = [u.get("user") for u in conn_status.get("authInfo", {}).get("authenticatedUsers", [])]
+        if expected_user not in auth_users:
+            print(
+                f"ERROR: Authenticated database user {auth_users} does not include '{expected_user}'. Aborting.",
+                file=sys.stderr,
+            )
+            return 1
+        print(f"Verified database='{db.name}' and authenticated user='{expected_user}'.")
+
     ensure_indexes(db)
 
     if db.users.find_one({"email_normalized": email_norm}):

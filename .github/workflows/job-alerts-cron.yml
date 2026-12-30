@@ -5,6 +5,12 @@ on:
     # Runs daily at 03:30 UTC (09:00 IST)
     - cron: "30 3 * * *"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run read-only dry-run without sending emails or modifying state"
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   dispatch-alerts:
@@ -22,4 +28,4 @@ jobs:
           curl -fsS -X POST "${RENDER_BACKEND_URL%/}/api/v1/notifications/cron/dispatch" \
             -H "X-Cron-Secret: ${CRON_DISPATCH_SECRET}" \
             -H "Content-Type: application/json" \
-            -d '{}'
+            -d '{"dry_run": ${{ inputs.dry_run || false }}}'

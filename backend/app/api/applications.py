@@ -355,5 +355,8 @@ def cron_dispatch_job_alerts():
     db = current_app.extensions.get("db")
     if db is None:
         return err("DB_UNAVAILABLE", "Database is not configured.", 503)
-    res = dispatch_scheduled_job_alerts(db, max_users=25)
+    body = request.get_json(silent=True) or {}
+    q_dry = str(request.args.get("dry_run", "")).strip().lower() in ("1", "true", "yes")
+    dry_run = bool(body.get("dry_run", False)) or q_dry
+    res = dispatch_scheduled_job_alerts(db, max_users=25, dry_run=dry_run)
     return ok(res)

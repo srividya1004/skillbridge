@@ -61,6 +61,15 @@ def unsubscribe_by_token(db, raw_token: str) -> bool:
         {"unsubscribe_token_hash": _hash_unsub(raw_token)},
         {"$set": {"job_alerts_email": False, "job_alert_frequency": "off", "updated_at": now}},
     )
+    if res is not None:
+        db.email_outbox.update_many(
+            {
+                "recipient_id": res["user_id"],
+                "event_type": "job_alert",
+                "status": {"$in": ["pending", "failed"]},
+            },
+            {"$set": {"status": "unsubscribed", "last_error": "disabled_by_user_preference"}},
+        )
     return res is not None
 
 
@@ -252,7 +261,7 @@ def notify_recruiter_verification(db, recruiter_user_id, action: str, reason: st
                 process_email_outbox(db, batch_limit=3, recipient_id=recruiter_user_id)
 
 
-def generate_job_alerts_for_user(db, user_doc: dict, force: bool = False) -> dict:
+def generate_job_alerts_for_user(db, user_doc: dict, force: bool = False, dry_run: bool = False) -> dict:
     uid = user_doc["_id"]
     prefs = get_or_create_preferences(db, uid)
     freq = prefs.get("job_alert_frequency", "daily")
@@ -275,7 +284,13 @@ def generate_job_alerts_for_user(db, user_doc: dict, force: bool = False) -> dic
             {"resume_id": profile["active_resume_id"], "owner_id": uid}, sort=[("created_at", -1)]
         )
 
-    active_jobs = list(db.jobs.find({"status": "active"}).sort("posted_at", -1).limit(80))
+    fresh_cutoff = now - timedelta(days=30)
+    active_jobs = list(
+        db.jobs.find({
+            "status": "active",
+            "$or": [{"posted_at": {"$gte": fresh_cutoff}}, {"source": "internal"}],
+        }).sort("posted_at", -1).limit(80)
+    )
     if not active_jobs:
         return {"matched": 0, "enqueued": False, "reason": "no_active_jobs"}
 
@@ -305,6 +320,15 @@ def generate_job_alerts_for_user(db, user_doc: dict, force: bool = False) -> dic
     matches = [j for j in ranked if (j.get("match_score") or 0) >= min_score][:5]
     if not matches:
         return {"matched": 0, "enqueued": False, "reason": "no_matches_above_threshold"}
+
+    if dry_run:
+        return {
+            "matched": len(matches),
+            "enqueued": False,
+            "would_enqueue": bool(prefs.get("job_alerts_email") or force),
+            "dry_run": True,
+            "outbox": {"sent": 0, "skipped_quota": 0, "failed": 0, "retried": 0},
+        }
 
     day_str = now.strftime("%Y-%m-%d")
     dedupe = f"job_alert:{uid}:{day_str}"
@@ -368,7 +392,7 @@ def generate_job_alerts_for_user(db, user_doc: dict, force: bool = False) -> dic
     return {"matched": len(matches), "enqueued": enqueued, "outbox": outbox_stats}
 
 
-def dispatch_scheduled_job_alerts(db, max_users: int = 25) -> dict:
+def dispatch_scheduled_job_alerts(db, max_users: int = 25, dry_run: bool = False) -> dict:
     """Bounded scheduled dispatch for opted-in job seekers + outbox retries."""
     due_prefs = list(
         db.notification_preferences.find({
@@ -378,12 +402,23 @@ def dispatch_scheduled_job_alerts(db, max_users: int = 25) -> dict:
     )
     processed_users = 0
     total_matched = 0
+    would_enqueue = 0
     for p in due_prefs:
         u = db.users.find_one({"_id": p["user_id"], "role": "job_seeker", "status": "active"})
         if not u:
             continue
-        res = generate_job_alerts_for_user(db, u, force=False)
+        res = generate_job_alerts_for_user(db, u, force=False, dry_run=dry_run)
         processed_users += 1
         total_matched += res.get("matched", 0)
+        if res.get("would_enqueue"):
+            would_enqueue += 1
+    if dry_run:
+        return {
+            "dry_run": True,
+            "users_checked": processed_users,
+            "total_matched": total_matched,
+            "would_enqueue": would_enqueue,
+            "outbox": {"sent": 0, "skipped_quota": 0, "failed": 0, "retried": 0},
+        }
     outbox = process_email_outbox(db, batch_limit=15)
-    return {"users_checked": processed_users, "total_matched": total_matched, "outbox": outbox}
+    return {"dry_run": False, "users_checked": processed_users, "total_matched": total_matched, "outbox": outbox}

@@ -194,7 +194,7 @@ export default function PublicLayout({ children }) {
                 </li>
                 <li>
                   <Link to="/terms" className="sb-transition hover:text-[var(--sb-text)]">
-                    Terms of Use
+                    Terms of Service
                   </Link>
                 </li>
               </ul>

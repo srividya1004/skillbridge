@@ -23,9 +23,10 @@ import RecruiterTalentPage from "./pages/RecruiterTalentPage";
 import ResumeAnalyzerPage from "./pages/ResumeAnalyzerPage";
 import RoadmapPage from "./pages/RoadmapPage";
 import SkillGapPage from "./pages/SkillGapPage";
+import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
+import TermsPage from "./pages/TermsPage";
 import {
   AdminDashboard,
-  LegalPage,
   PendingFeaturePage,
   RecruiterDashboard,
   SeekerDashboard,
@@ -61,8 +62,8 @@ export default function App() {
               <Route path="/auth" element={<AuthPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
-              <Route path="/privacy" element={<LegalPage title="Privacy Policy" />} />
-              <Route path="/terms" element={<LegalPage title="Terms of Use" />} />
+              <Route path="/privacy" element={<PrivacyPolicyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
 
               {/* Job Seeker */}
               <Route

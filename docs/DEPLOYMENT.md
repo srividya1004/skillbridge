@@ -23,6 +23,8 @@
 3. **Separate Pilot DB Credentials**: Local `.env` uses `skillbridge_dev` and Render uses `skillbridge_pilot`; provision a separate least-privilege MongoDB Atlas database user/credential for the hosted pilot before accepting real user data.
 4. **One-Time Production Admin Provisioning**: Never copy local `skillbridge_dev` admin credentials into production. Provision a dedicated production administrator in `skillbridge_pilot` once via Render Shell (`python -m app.utils.bootstrap_admin` with unique production `ADMIN_BOOTSTRAP_EMAIL` and `ADMIN_BOOTSTRAP_PASSWORD`).
 5. **Gemini 3.5 Flash-Lite on Render (Free Tier)**: Configured & verified on Render (`gemini:gemini-3.5-flash-lite` with `250/day`, `12-RPM` cap, and `local_sie` fallback).
+6. **Google OAuth Public Publishing**: Move the Google Cloud OAuth Consent Screen from Testing mode to **In Production** before opening sign-in to real external users.
+7. **Cron Dry-Run & Security Headers (Stage 7 Phase C)**: Added `dry_run` support to `POST /api/v1/notifications/cron/dispatch` and `.github/workflows/job-alerts-cron.yml`, plus `Permissions-Policy`, conditional HSTS, and `Cache-Control: no-store` on auth/resume endpoints (awaiting Phase C deploy after local manual review).
 
 ## Required Manual Setup (User Action)
 1. **MongoDB Atlas**: Create free M0 cluster, create DB user, allow network access (`0.0.0.0/0` for Render dynamic IPs), copy `MONGODB_URI` into `.env` (local) and Render Environment Variables.

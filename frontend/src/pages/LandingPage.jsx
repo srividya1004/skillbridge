@@ -66,8 +66,8 @@ const FEATURE_SECTIONS = [
   {
     id: "ai",
     title: "Role-Aware SkillBridge AI Assistant",
-    badge: "Coming soon",
-    tone: "neutral",
+    badge: "Available now",
+    tone: "info",
     image: "/illustrations/feature-ai.webp",
     alt: "3D isometric luminous faceted AI orb hovering above floating chat bubbles and a verification shield",
     description:
