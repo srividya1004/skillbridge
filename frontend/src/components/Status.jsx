@@ -1,15 +1,15 @@
 export function StatusBadge({ tone = "neutral", children }) {
   const tones = {
-    neutral: "bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-500/15 dark:text-slate-200 dark:border-slate-500/35",
-    info: "bg-sky-50 text-[#06628E] border-sky-300 dark:bg-[#087DB4]/20 dark:text-sky-200 dark:border-[#087DB4]/40",
-    success: "bg-emerald-50 text-emerald-900 border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-200 dark:border-emerald-500/40",
-    warning: "bg-amber-50 text-amber-900 border-amber-300 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-500/40",
-    danger: "bg-rose-50 text-rose-900 border-rose-300 dark:bg-rose-500/20 dark:text-rose-200 dark:border-rose-500/40",
+    neutral: "bg-slate-100 text-slate-800 border-slate-300 dark:bg-slate-700/60 dark:text-slate-100 dark:border-slate-500/50",
+    info: "bg-sky-100 text-[#044B6E] border-sky-300 dark:bg-sky-900/60 dark:text-sky-100 dark:border-sky-400/50",
+    success: "bg-emerald-100 text-emerald-950 border-emerald-300 dark:bg-emerald-900/60 dark:text-emerald-100 dark:border-emerald-400/50",
+    warning: "bg-amber-100 text-amber-950 border-amber-300 dark:bg-amber-900/60 dark:text-amber-100 dark:border-amber-400/50",
+    danger: "bg-rose-100 text-rose-950 border-rose-300 dark:bg-rose-900/60 dark:text-rose-100 dark:border-rose-400/50",
   };
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${tones[tone] || tones.neutral}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${tones[tone] || tones.neutral}`}
     >
       {children}
     </span>

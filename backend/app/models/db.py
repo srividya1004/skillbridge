@@ -108,6 +108,13 @@ def ensure_indexes(db):
     db.oauth_states.create_index([("state_hash", ASCENDING)], unique=True, name="uniq_oauth_state_hash")
     db.oauth_states.create_index([("expires_at", ASCENDING)], expireAfterSeconds=0, name="ttl_oauth_state_expires")
 
+    # Stage 7B: Notification preferences & durable email outbox
+    db.notification_preferences.create_index([("user_id", ASCENDING)], unique=True, name="uniq_notif_pref_user")
+    db.notification_preferences.create_index([("unsubscribe_token_hash", ASCENDING)], unique=True, sparse=True, name="uniq_notif_unsub_hash")
+    db.email_outbox.create_index([("recipient_id", ASCENDING), ("dedupe_key", ASCENDING)], unique=True, name="uniq_outbox_recipient_dedupe")
+    db.email_outbox.create_index([("status", ASCENDING), ("next_retry_at", ASCENDING)], name="idx_outbox_status_retry")
+    db.email_outbox.create_index([("recipient_id", ASCENDING), ("created_at", DESCENDING)], name="idx_outbox_recipient_time")
+
     from app.intelligence.career_dev import ensure_career_dev_catalog
 
     ensure_career_dev_catalog(db)

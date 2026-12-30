@@ -1,0 +1,25 @@
+name: SkillBridge Scheduled Job Alerts
+
+on:
+  schedule:
+    # Runs daily at 03:30 UTC (09:00 IST)
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  dispatch-alerts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger bounded job alert & outbox dispatch
+        env:
+          RENDER_BACKEND_URL: ${{ secrets.RENDER_BACKEND_URL }}
+          CRON_DISPATCH_SECRET: ${{ secrets.CRON_DISPATCH_SECRET }}
+        run: |
+          if [ -z "$RENDER_BACKEND_URL" ] || [ -z "$CRON_DISPATCH_SECRET" ]; then
+            echo "RENDER_BACKEND_URL or CRON_DISPATCH_SECRET secret not set; skipping."
+            exit 0
+          fi
+          curl -fsS -X POST "${RENDER_BACKEND_URL%/}/api/v1/notifications/cron/dispatch" \
+            -H "X-Cron-Secret: ${CRON_DISPATCH_SECRET}" \
+            -H "Content-Type: application/json" \
+            -d '{}'

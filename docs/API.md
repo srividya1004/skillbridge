@@ -73,6 +73,11 @@ Response envelope:
 - `POST /api/v1/applications`, `GET /api/v1/applications` — `job_seeker` + CSRF (`201`/`200`). Apply once to active `internal` jobs (`409` duplicate, `400` external redirect).
 - `PATCH /api/v1/applications/{id}/status` — Approved `recruiter` + CSRF (`200`). Updates stage (`applied`, `under_review`, `shortlisted`, `interview`, `selected`, `rejected`), appends `status_history`, logs `audit_logs`, and notifies applicant.
 - `GET /api/v1/notifications`, `PATCH /api/v1/notifications/{id}/read`, `POST /api/v1/notifications/read-all` — Authenticated (`200`). In-app alerts.
+- `GET/PATCH /api/v1/notifications/preferences` — Authenticated (`200` + CSRF on PATCH). Manage `in_app_enabled`, `email_application_updates`, `email_recruiter_updates`, `job_alerts_email`, `job_alert_frequency` (`daily`/`weekly`/`off`), and `min_match_score`.
+- `GET /api/v1/notifications/unsubscribe?token=...` — Public 1-click unsubscribe (`302` redirect to `/notifications?unsubscribed=1`).
+- `POST /api/v1/notifications/job-alerts/run` — `job_seeker` + CSRF (`200`). Generates personalized job alerts using `rank_jobs_for_candidate` and enqueues deduplicated Brevo email.
+- `GET /api/v1/notifications/outbox` — Authenticated (`200`). Lists user's email delivery status (`sent`, `pending`, `skipped_quota`, `failed`).
+- `POST /api/v1/notifications/cron/dispatch` — Authenticated via `X-Cron-Secret` (`200`/`401`). Triggered by GitHub Actions daily cron for bounded job alerts and outbox retries.
 - `GET /api/v1/admin/overview`, `/admin/recruiters`, `/admin/users`, `/admin/jobs`, `/admin/audit` — `admin` only (`200`).
 - `PATCH /api/v1/admin/recruiters/{id}/verification`, `/admin/users/{id}/status`, `/admin/jobs/{id}/moderation` — `admin` + CSRF (`200`).
 - `GET/POST /api/v1/admin/catalog/roles`, `POST /api/v1/admin/catalog/questions`, `POST /api/v1/admin/catalog/resources` — `admin` + CSRF (`200`/`201`). Expandable MongoDB catalog management.

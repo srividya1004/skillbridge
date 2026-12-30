@@ -1,11 +1,20 @@
+import hmac
 from datetime import datetime, timezone
 from bson import ObjectId
 from bson.errors import InvalidId
-from flask import Blueprint, current_app, g, request
+from flask import Blueprint, current_app, g, redirect, request
 from pymongo.errors import DuplicateKeyError
 from app.security.csrf import require_csrf
 from app.security.rbac import require_approved_recruiter, require_role
 from app.security.sanitize import clean_str
+from app.services.notifications_service import (
+    dispatch_scheduled_job_alerts,
+    generate_job_alerts_for_user,
+    get_or_create_preferences,
+    notify_application_status_change,
+    serialize_preferences,
+    unsubscribe_by_token,
+)
 from app.utils.responses import err, ok
 
 applications_bp = Blueprint("applications", __name__, url_prefix="/api/v1")
@@ -193,18 +202,8 @@ def update_application_status(app_id):
         "created_at": now,
     })
 
-    msg = f"Your application for {job.get('title')} is now {new_status.replace('_', ' ').title()}."
-    if interview_details:
-        msg += f" Interview details: {interview_details}"
-    _create_notification(
-        db,
-        app_doc["applicant_id"],
-        "application_status",
-        "Application Update",
-        msg,
-        link="/seeker/applications",
-        dedupe_key=f"app:{aid}:{new_status}:{len(hist)}",
-    )
+    extra_note = interview_details or note
+    notify_application_status_change(db, app_doc["applicant_id"], job, aid, new_status, note=extra_note)
 
     return ok({
         "id": str(aid),
@@ -260,3 +259,101 @@ def mark_all_notifications_read():
     db = current_app.extensions.get("db")
     db.notifications.update_many({"recipient_id": g.current_user["_id"], "read": False}, {"$set": {"read": True}})
     return ok({"read_all": True})
+
+
+@applications_bp.get("/notifications/preferences")
+@require_role("job_seeker", "recruiter", "admin")
+def get_notification_preferences():
+    db = current_app.extensions.get("db")
+    prefs = get_or_create_preferences(db, g.current_user["_id"])
+    return ok({"preferences": serialize_preferences(prefs)})
+
+
+@applications_bp.patch("/notifications/preferences")
+@require_role("job_seeker", "recruiter", "admin")
+@require_csrf
+def update_notification_preferences():
+    db = current_app.extensions.get("db")
+    body = request.get_json(silent=True) or {}
+    prefs = get_or_create_preferences(db, g.current_user["_id"])
+    now = datetime.now(timezone.utc)
+    updates = {"updated_at": now}
+
+    for field in ("in_app_enabled", "email_application_updates", "email_recruiter_updates", "job_alerts_email"):
+        if field in body:
+            updates[field] = bool(body[field])
+
+    if "job_alert_frequency" in body:
+        freq = clean_str(body["job_alert_frequency"], 20).lower()
+        if freq not in ("daily", "weekly", "off"):
+            return err("VALIDATION_ERROR", "Frequency must be daily, weekly, or off.", 400)
+        updates["job_alert_frequency"] = freq
+
+    if "min_match_score" in body:
+        try:
+            ms = int(body["min_match_score"])
+        except (TypeError, ValueError):
+            return err("VALIDATION_ERROR", "Minimum match score must be a number.", 400)
+        updates["min_match_score"] = max(0, min(95, ms))
+
+    db.notification_preferences.update_one({"user_id": g.current_user["_id"]}, {"$set": updates})
+    updated = db.notification_preferences.find_one({"user_id": g.current_user["_id"]})
+    return ok({"preferences": serialize_preferences(updated)})
+
+
+@applications_bp.get("/notifications/unsubscribe")
+def unsubscribe_notifications():
+    db = current_app.extensions.get("db")
+    raw_token = clean_str(request.args.get("token", ""), 120)
+    ok_unsub = unsubscribe_by_token(db, raw_token) if db is not None else False
+    public_url = (current_app.config.get("APP_PUBLIC_URL") or "http://localhost:5173").rstrip("/")
+    flag = "1" if ok_unsub else "0"
+    return redirect(f"{public_url}/notifications?unsubscribed={flag}", code=302)
+
+
+@applications_bp.post("/notifications/job-alerts/run")
+@require_role("job_seeker")
+@require_csrf
+def run_my_job_alerts():
+    db = current_app.extensions.get("db")
+    res = generate_job_alerts_for_user(db, g.current_user, force=True)
+    return ok(res)
+
+
+@applications_bp.get("/notifications/outbox")
+@require_role("job_seeker", "recruiter", "admin")
+def list_my_email_outbox():
+    db = current_app.extensions.get("db")
+    rows = list(
+        db.email_outbox.find({"recipient_id": g.current_user["_id"]})
+        .sort("created_at", -1)
+        .limit(15)
+    )
+    return ok({
+        "items": [
+            {
+                "id": str(r["_id"]),
+                "event_type": r.get("event_type", ""),
+                "subject": r.get("subject", ""),
+                "status": r.get("status", "pending"),
+                "attempts": r.get("attempts", 0),
+                "last_error": r.get("last_error", ""),
+                "created_at": r["created_at"].isoformat() if isinstance(r.get("created_at"), datetime) else None,
+                "sent_at": r["sent_at"].isoformat() if isinstance(r.get("sent_at"), datetime) else None,
+            }
+            for r in rows
+        ]
+    })
+
+
+@applications_bp.post("/notifications/cron/dispatch")
+def cron_dispatch_job_alerts():
+    secret = current_app.config.get("CRON_DISPATCH_SECRET", "")
+    provided = request.headers.get("X-Cron-Secret", "")
+    if not secret or not provided or not hmac.compare_digest(secret, provided):
+        return err("UNAUTHORIZED", "Invalid or missing cron secret.", 401)
+    db = current_app.extensions.get("db")
+    if db is None:
+        return err("DB_UNAVAILABLE", "Database is not configured.", 503)
+    res = dispatch_scheduled_job_alerts(db, max_users=25)
+    return ok(res)

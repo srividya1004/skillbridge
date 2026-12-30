@@ -21,16 +21,20 @@ def get_email_service_status():
     }
 
 
-def _reserve_brevo_quota(db, api_key: str, daily_limit: int) -> bool:
+def _reserve_brevo_quota(db, api_key: str, daily_limit: int, priority: str = "essential") -> bool:
     if db is None:
         return True
+    reserved_auth = int(current_app.config.get("BREVO_RESERVED_AUTH_QUOTA", 50))
+    effective_limit = daily_limit if priority == "essential" else max(0, daily_limit - reserved_auth)
+    if effective_limit <= 0:
+        return False
     day_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     fp = hashlib.sha256(api_key.encode("utf-8")).hexdigest()[:12]
     existing = db.provider_quotas.find_one({"provider": "brevo", "day": day_str, "key_fingerprint": fp})
-    if existing and existing.get("count", 0) >= daily_limit:
+    if existing and existing.get("count", 0) >= effective_limit:
         return False
     res = db.provider_quotas.find_one_and_update(
-        {"provider": "brevo", "day": day_str, "key_fingerprint": fp, "count": {"$lt": daily_limit}},
+        {"provider": "brevo", "day": day_str, "key_fingerprint": fp, "count": {"$lt": effective_limit}},
         {"$inc": {"count": 1}, "$set": {"updated_at": datetime.now(timezone.utc)}},
     )
     if not res:
@@ -101,7 +105,7 @@ def render_skillbridge_email(title: str, body_html: str, cta_label: str | None =
 </html>"""
 
 
-def send_transactional_email(to_email: str, to_name: str, subject: str, html_content: str, db=None):
+def send_transactional_email(to_email: str, to_name: str, subject: str, html_content: str, db=None, priority: str = "essential"):
     """Send email via Brevo HTTP API v3 only when configured & within daily free quota. Never fakes success."""
     status = get_email_service_status()
     if not status["configured"]:
@@ -109,7 +113,7 @@ def send_transactional_email(to_email: str, to_name: str, subject: str, html_con
 
     cfg = current_app.config
     target_db = db if db is not None else current_app.extensions.get("db")
-    if not _reserve_brevo_quota(target_db, cfg["BREVO_API_KEY"], status["daily_limit"]):
+    if not _reserve_brevo_quota(target_db, cfg["BREVO_API_KEY"], status["daily_limit"], priority=priority):
         return False, "EMAIL_QUOTA_EXHAUSTED", []
 
     try:

@@ -179,22 +179,10 @@ def review_recruiter(user_id):
     )
     _audit(db, f"recruiter_{decision}", uid, details={"reason": reason})
 
-    try:
-        db.notifications.insert_one({
-            "recipient_id": uid,
-            "event_type": "recruiter_verification",
-            "title": "Company Verification Update",
-            "message": (
-                "Your company verification has been approved. You can now publish jobs."
-                if decision == "approved"
-                else f"Verification status: {decision.replace('_', ' ').title()}. Note: {reason}"
-            ),
-            "link": "/recruiter/company",
-            "read": False,
-            "created_at": now,
-        })
-    except DuplicateKeyError:
-        pass
+    from app.services.notifications_service import notify_recruiter_verification
+
+    act_type = "approve" if decision == "approved" else "reject" if decision == "rejected" else "request_correction"
+    notify_recruiter_verification(db, uid, act_type, reason=reason)
 
     return ok({"user_id": str(uid), "verification_status": decision, "correction_reason": reason})
 

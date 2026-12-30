@@ -155,6 +155,12 @@
   - `GET /api/v1/auth/google/start`: `403` for `role=admin`; valid OIDC URL with `https://skillbridge-kohl-six.vercel.app` `redirect_uri` and `S256` PKCE for `job_seeker` (end-to-end live Google browser consent on production remains for manual check).
   - Hosted `forgot-password` (`200`), `reset-password` (`200`), replay (`400`), session revocation (`401`), and new password login (`200`) passed; `1` synthetic hosted user cleaned up.
   - Hosted Playwright UI (`hosted_stage7a_ui.mjs`): `Continue with Google` enabled, `/forgot-password`, `/reset-password` across `390px`/`768px`/`1440px` in `light` & `dark` themes passed (`0` errors).
+
+## 13. Stage 7 Phase B: Personalized Job Alerts, Email Outbox & Preferences (30 Dec 2026, Local)
+- **Pytest (`.\.venv\Scripts\python.exe -m pytest backend\tests -v`)**: **47 passed, 0 failed** (`28.33s`), including 2 Stage 7 Phase B suites in `backend/tests/test_stage7b_notifications_alerts.py`:
+  - Personalized job alerts (`rank_jobs_for_candidate`) with genuine `/seeker/jobs` links, same-day duplicate prevention (`email_outbox` unique `dedupe_key`), 1-click unsubscribe (`unsubscribe?token=...`), `X-Cron-Secret` protection (`401`/`200`), and Brevo quota priority reservation (`BREVO_RESERVED_AUTH_QUOTA` keeping essential auth/password-reset emails working even when alert quota is exhausted).
+  - Transient Brevo `502` retry backoff (`attempts` increment, `next_retry_at`, `last_error: BREVO_HTTP_502`).
+- **UI Refinements Deployed (`cf6e171`)**: Official multicolored Google `G` logo + centered `OR` divider on `AuthPage.jsx`, and WCAG AA `.sb-alert-*` / `StatusBadge` contrast across Job Seeker, Recruiter, and Admin pages.
 - **Known Limitations (Stage 4)**:
   - Adaptive question bank currently covers 6 core multi-industry skills (`Python`, `SQL`, `JavaScript`, `Digital Marketing`, `Financial Modeling`, `Talent Acquisition`); unsupported skills are reported honestly rather than returning unvalidated questions.
   - Company & Industry Insights reflect only active listings stored in SkillBridge and warn when sample sizes are small.
