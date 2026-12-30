@@ -28,3 +28,4 @@ No production in-memory database fallback is permitted.
 | `ai_conversations` | `owner_id`, `role`, `title`, `context_meta`, `message_count`, `created_at`, `updated_at` | `(owner_id, updated_at DESC)` |
 | `ai_messages` | `conversation_id`, `owner_id`, `sender`, `text`, `intent`, `provider_mode`, `suggestions`, `action_proposal`, `created_at` | `(conversation_id, created_at ASC)`; `(owner_id, created_at DESC)` |
 | `ai_action_confirmations` | `nonce`, `owner_id`, `conversation_id`, `action_name`, `args`, `preview_summary`, `status`, `created_at`, `expires_at` | Unique `nonce`; `(owner_id, created_at DESC)`; TTL `expires_at` |
+| `oauth_states` | `state_hash`, `nonce`, `code_verifier`, `role`, `mode`, `used`, `created_at`, `expires_at` | Unique `state_hash`; TTL `expires_at` |

@@ -59,7 +59,7 @@ export default function AuthPage() {
   const [companyName, setCompanyName] = useState("");
   const [companyWebsite, setCompanyWebsite] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() => searchParams.get("oauth_error") || "");
   const [submitting, setSubmitting] = useState(false);
   const [providers, setProviders] = useState(null);
 
@@ -339,6 +339,16 @@ export default function AuthPage() {
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
+              {mode === "login" && (
+                <div className="mt-1.5 text-right">
+                  <Link
+                    to="/forgot-password"
+                    className="text-xs font-medium text-[var(--sb-blue-accessible)] hover:underline dark:text-[var(--sb-cyan)]"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
+              )}
             </FormField>
 
             {mode === "register" && role === "recruiter" && (
@@ -384,7 +394,9 @@ export default function AuthPage() {
               className="w-full"
               disabled={!googleConfigured}
               onClick={() => {
-                if (googleConfigured) window.location.href = "/api/v1/auth/google/start";
+                if (googleConfigured) {
+                  window.location.href = `/api/v1/auth/google/start?role=${encodeURIComponent(role)}&mode=${encodeURIComponent(mode)}`;
+                }
               }}
             >
               <Lock className="h-4 w-4" />

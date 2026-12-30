@@ -10,6 +10,8 @@ import AssistantPage from "./pages/AssistantPage";
 import AssessmentsPage from "./pages/AssessmentsPage";
 import AtsCheckerPage from "./pages/AtsCheckerPage";
 import AuthPage from "./pages/AuthPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import InsightsPage from "./pages/InsightsPage";
 import JobExplorerPage from "./pages/JobExplorerPage";
 import LandingPage from "./pages/LandingPage";
@@ -57,6 +59,8 @@ export default function App() {
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/auth" element={<AuthPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/privacy" element={<LegalPage title="Privacy Policy" />} />
               <Route path="/terms" element={<LegalPage title="Terms of Use" />} />
 

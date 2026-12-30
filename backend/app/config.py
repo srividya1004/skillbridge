@@ -2,7 +2,9 @@ import os
 import secrets
 from dotenv import load_dotenv
 
-load_dotenv()
+_ROOT_ENV = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".env"))
+if os.getenv("FLASK_ENV") not in ("testing", "production") and os.path.exists(_ROOT_ENV):
+    load_dotenv(_ROOT_ENV, override=False)
 
 
 def _parse_bool(value, default=False):
@@ -37,10 +39,11 @@ class BaseConfig:
     GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
     GOOGLE_REDIRECT_URI = os.getenv("GOOGLE_REDIRECT_URI", "").strip()
 
-    # Brevo Email (disabled if unconfigured)
+    # Brevo Email (disabled if unconfigured; 300/day free plan limit)
     BREVO_API_KEY = os.getenv("BREVO_API_KEY", "").strip()
     BREVO_SENDER_EMAIL = os.getenv("BREVO_SENDER_EMAIL", "").strip()
     BREVO_SENDER_NAME = os.getenv("BREVO_SENDER_NAME", "SkillBridge").strip()
+    BREVO_DAILY_LIMIT = int(os.getenv("BREVO_DAILY_LIMIT", "280"))
 
     # Jooble India API (disabled if unconfigured; 100/day official free limit)
     JOOBLE_API_KEY = os.getenv("JOOBLE_API_KEY", "").strip()
@@ -75,6 +78,11 @@ class TestingConfig(BaseConfig):
     SECRET_KEY_CONFIGURED = True
     MONGODB_URI = ""
     MONGODB_DB_NAME = os.getenv("MONGODB_TEST_DB_NAME", "skillbridge_test")
+    GOOGLE_CLIENT_ID = ""
+    GOOGLE_CLIENT_SECRET = ""
+    GOOGLE_REDIRECT_URI = ""
+    BREVO_API_KEY = ""
+    BREVO_SENDER_EMAIL = ""
     SESSION_COOKIE_SECURE = False
     RATE_LIMIT_AUTH_MAX = 100
     RATE_LIMIT_AUTH_WINDOW_SEC = 60

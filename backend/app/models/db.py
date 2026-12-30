@@ -104,6 +104,10 @@ def ensure_indexes(db):
     db.ai_action_confirmations.create_index([("owner_id", ASCENDING), ("created_at", DESCENDING)], name="idx_ai_action_owner_time")
     db.ai_action_confirmations.create_index([("expires_at", ASCENDING)], expireAfterSeconds=0, name="ttl_ai_action_expires")
 
+    # Stage 7A: OAuth single-use state tokens (TTL 10 min)
+    db.oauth_states.create_index([("state_hash", ASCENDING)], unique=True, name="uniq_oauth_state_hash")
+    db.oauth_states.create_index([("expires_at", ASCENDING)], expireAfterSeconds=0, name="ttl_oauth_state_expires")
+
     from app.intelligence.career_dev import ensure_career_dev_catalog
 
     ensure_career_dev_catalog(db)

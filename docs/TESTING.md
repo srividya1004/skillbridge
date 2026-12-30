@@ -138,6 +138,17 @@
 - **Model Evaluation & Known Limitations**:
   - Hybrid SIE uses `gemini-3.5-flash-lite` (Free Tier, 12 RPM / 250 RPD project-wide cap, 6s timeout, zero PII transmitted) for semantic tool planning & general career guidance, with deterministic `local_sie` fallback. Free-tier prompts/outputs may be used by Google to improve products, so private resumes, emails, phone numbers, and DB records are never sent externally.
   - Browser voice (`SpeechRecognition` / `speechSynthesis`) releases `getUserMedia` tracks before `SpeechRecognition.start()` to prevent Windows WASAPI mic contention, persists `sb_voice_enabled` and `sb_mic_device_id` in `localStorage`, and uses `Stop`/`Mute`/`Replay`/`Retry` controls. Headless Chromium verifies UI controls and fallback; live physical mic/speaker capture should be confirmed in Chrome/Edge on localhost/HTTPS.
+
+## 12. Stage 7 Phase A: Google OAuth, Brevo Email & Password Recovery (30 Dec 2026, Local)
+- **Pytest (`.\.venv\Scripts\python.exe -m pytest backend\tests -v`)**: **45 passed, 0 failed** (`29.81s`), including 2 Stage 7 Phase A suites in `backend/tests/test_stage7a_oauth_brevo_reset.py`:
+  - Google OAuth OIDC (`google/start`, `google/callback`) with **RS256 JWKS signature verification** (`cryptography`), PKCE `S256`, single-use `oauth_states`, `admin` role blocking (`403`), rejecting automatic email-only linking onto existing password accounts, private-by-default `job_seeker` creation, and state replay rejection.
+  - Brevo HTTP API v3 (`POST /v3/smtp/email`) branded HTML templates, atomic daily quota cap (`280/day` under Brevo's `300/day` free limit), anti-enumeration `forgot-password` (`200` generic), single-use expiring `reset-password` token, session revocation (`401` on `/auth/me`), and token replay rejection (`400`).
+- **Live Local `.env` Verification (`http://localhost:5173`)**:
+  - `GET /api/v1/auth/providers`: `google_oauth.configured=True`, `email_brevo.configured=True`.
+  - `GET /api/v1/auth/google/start`: `403` for `role=admin`; valid Google OIDC URL with `S256` PKCE for `job_seeker`.
+  - Live Brevo `POST /v3/smtp/email` (`201 Created`, `messageId` returned) using the verified SkillBridge sender (note: scoped transactional key returns `403` on `/v3/account` & `/v3/senders` as expected).
+  - End-to-end password recovery: `forgot-password` (`200`), expired token (`400`), valid token reset (`200`), token reuse (`400`), session revocation (`401`), old password rejected (`401`), new password login (`200`), and synthetic user cleanup.
+- **Frontend Lint, Build & Playwright (`stage7a_ui.mjs`)**: `npm run lint` (`0` errors), `npm run build` (`39.81s`), and Playwright verified `Continue with Google` enabled, `Forgot password?` link, `/forgot-password`, and `/reset-password` across `390px`/`768px`/`1440px` in `light` & `dark` themes (`0` errors).
 - **Known Limitations (Stage 4)**:
   - Adaptive question bank currently covers 6 core multi-industry skills (`Python`, `SQL`, `JavaScript`, `Digital Marketing`, `Financial Modeling`, `Talent Acquisition`); unsupported skills are reported honestly rather than returning unvalidated questions.
   - Company & Industry Insights reflect only active listings stored in SkillBridge and warn when sample sizes are small.

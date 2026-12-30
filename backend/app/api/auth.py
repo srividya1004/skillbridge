@@ -1,6 +1,8 @@
+import hashlib
 import secrets
 from datetime import datetime, timedelta, timezone
-from flask import Blueprint, current_app, g, request
+from urllib.parse import urlencode
+from flask import Blueprint, current_app, g, redirect, request
 from app.security.csrf import clear_csrf_cookie, generate_csrf_token, require_csrf, set_csrf_cookie
 from app.security.passwords import hash_password, verify_password
 from app.security.rate_limit import rate_limit
@@ -12,8 +14,13 @@ from app.security.sanitize import (
     normalize_email,
     validate_password_strength,
 )
-from app.services.email_brevo import get_email_service_status
-from app.services.oauth_google import get_google_oauth_status
+from app.services.email_brevo import get_email_service_status, send_password_reset_email
+from app.services.oauth_google import (
+    build_google_auth_url,
+    consume_oauth_state,
+    exchange_and_verify_google_code,
+    get_google_oauth_status,
+)
 from app.utils.responses import err, ok
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/v1/auth")
@@ -245,29 +252,147 @@ def me():
 
 
 @auth_bp.get("/google/start")
+@rate_limit("auth_oauth")
 def google_start():
     status = get_google_oauth_status()
     if not status["configured"]:
         return err(
             "INTEGRATION_UNCONFIGURED",
-            "Google OAuth is not configured on this server.",
+            "Google sign-in is not available right now. Please sign in with your email and password.",
             503,
             status,
         )
-    return err("NOT_IMPLEMENTED_YET", "Google OAuth callback flow requires live credentials.", 503, status)
+    db = current_app.extensions.get("db")
+    if db is None:
+        return err("DB_UNAVAILABLE", "Database is not configured.", 503)
+
+    role = clean_str(request.args.get("role") or "job_seeker", max_len=30)
+    mode = clean_str(request.args.get("mode") or "login", max_len=20)
+    if role == "admin":
+        return err("FORBIDDEN_ROLE", "Admin accounts cannot be created via Google Sign-In.", 403)
+    if role not in ALLOWED_PUBLIC_ROLES:
+        role = "job_seeker"
+    if mode not in ("login", "register"):
+        mode = "login"
+
+    auth_url = build_google_auth_url(db, role, mode)
+    if request.args.get("format") == "json":
+        return ok({"auth_url": auth_url})
+    return redirect(auth_url, code=302)
 
 
 @auth_bp.get("/google/callback")
+@rate_limit("auth_oauth")
 def google_callback():
     status = get_google_oauth_status()
     if not status["configured"]:
         return err(
             "INTEGRATION_UNCONFIGURED",
-            "Google OAuth is not configured on this server.",
+            "Google sign-in is not available right now. Please sign in with your email and password.",
             503,
             status,
         )
-    return err("NOT_IMPLEMENTED_YET", "Google OAuth callback flow requires live credentials.", 503, status)
+    db = current_app.extensions.get("db")
+    if db is None:
+        return err("DB_UNAVAILABLE", "Database is not configured.", 503)
+
+    public_url = (current_app.config.get("APP_PUBLIC_URL") or "http://localhost:5173").rstrip("/")
+    oauth_err = request.args.get("error")
+    if oauth_err:
+        return redirect(f"{public_url}/auth?mode=login&{urlencode({'oauth_error': 'Google sign-in was cancelled or denied.'})}", code=302)
+
+    raw_state = request.args.get("state", "")
+    code = request.args.get("code", "")
+    state_doc = consume_oauth_state(db, raw_state)
+    if not state_doc or not code:
+        return redirect(f"{public_url}/auth?mode=login&{urlencode({'oauth_error': 'Invalid or expired Google sign-in session. Please try again.'})}", code=302)
+
+    claims, reason = exchange_and_verify_google_code(code, state_doc["code_verifier"], state_doc["nonce"])
+    if not claims:
+        return redirect(f"{public_url}/auth?mode=login&{urlencode({'oauth_error': f'Google sign-in verification failed ({reason}).'})}", code=302)
+
+    sub = claims["sub"]
+    email = claims["email"]
+    email_norm = normalize_email(email)
+    now = datetime.now(timezone.utc)
+
+    user_doc = db.users.find_one({"google_sub": sub})
+    if not user_doc:
+        existing_email_user = db.users.find_one({"email_normalized": email_norm})
+        if existing_email_user:
+            # Never auto-link an existing password-based account solely by matching email
+            return redirect(
+                f"{public_url}/auth?mode=login&{urlencode({'oauth_error': 'An account with this email already exists. Please sign in with your password.'})}",
+                code=302,
+            )
+
+    if user_doc:
+        if user_doc.get("status") == "suspended":
+            return redirect(f"{public_url}/auth?mode=login&{urlencode({'oauth_error': 'This account is suspended.'})}", code=302)
+    else:
+        role = state_doc.get("role", "job_seeker")
+        if role not in ALLOWED_PUBLIC_ROLES:
+            role = "job_seeker"
+        user_doc = {
+            "name": claims["name"],
+            "email": email,
+            "email_normalized": email_norm,
+            "password_hash": "",
+            "auth_provider": "google",
+            "google_sub": sub,
+            "role": role,
+            "status": "active",
+            "email_verified": True,
+            "created_at": now,
+            "updated_at": now,
+        }
+        ins = db.users.insert_one(user_doc)
+        user_doc["_id"] = ins.inserted_id
+        if role == "job_seeker":
+            db.job_seeker_profiles.insert_one({
+                "user_id": user_doc["_id"],
+                "career_stage": None,
+                "target_roles": [],
+                "other_role": "",
+                "location": "",
+                "preferred_industries": [],
+                "work_modes": [],
+                "skills": [],
+                "education": [],
+                "experience": [],
+                "projects": [],
+                "availability_date": None,
+                "visibility": False,
+                "onboarding_completed": False,
+                "resume_status": "none",
+                "created_at": now,
+                "updated_at": now,
+            })
+        elif role == "recruiter":
+            db.recruiter_profiles.insert_one({
+                "user_id": user_doc["_id"],
+                "company_name": "",
+                "company_website": "",
+                "verification_status": "pending",
+                "correction_reason": "",
+                "created_at": now,
+                "updated_at": now,
+            })
+
+    raw_token, csrf_token, expires_at = _issue_session(db, user_doc)
+    role_val = user_doc.get("role", "job_seeker")
+    if role_val == "admin":
+        dest = "/admin"
+    elif role_val == "recruiter":
+        rec = db.recruiter_profiles.find_one({"user_id": user_doc["_id"]}) or {}
+        dest = "/recruiter/company" if not rec.get("company_name") else "/recruiter"
+    else:
+        prof = db.job_seeker_profiles.find_one({"user_id": user_doc["_id"]}) or {}
+        dest = "/seeker" if prof.get("onboarding_completed") else "/seeker/onboarding"
+
+    resp = redirect(f"{public_url}{dest}", code=302)
+    _attach_auth_cookies(resp, raw_token, csrf_token, expires_at)
+    return resp
 
 
 @auth_bp.post("/forgot-password")
@@ -277,16 +402,102 @@ def forgot_password():
     if not email_status["configured"]:
         return err(
             "INTEGRATION_UNCONFIGURED",
-            "Transactional email service (Brevo) is not configured on this server.",
+            "Password recovery email is not available right now. Please try again later.",
             503,
             email_status,
         )
+    db = current_app.extensions.get("db")
+    if db is None:
+        return err("DB_UNAVAILABLE", "Database is not configured.", 503)
+
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict) or contains_nosql_operators(payload):
+        return err("VALIDATION_ERROR", "Invalid request body.", 400)
+
+    email_norm = normalize_email(payload.get("email", ""))
+    if not is_valid_email(email_norm):
+        return err("VALIDATION_ERROR", "Please enter a valid email address.", 400)
+
+    user_doc = db.users.find_one({"email_normalized": email_norm})
+    if user_doc and user_doc.get("status", "active") == "active":
+        now = datetime.now(timezone.utc)
+        db.auth_tokens.update_many(
+            {"user_id": user_doc["_id"], "purpose": "password_reset", "used": False},
+            {"$set": {"used": True, "invalidated_at": now}},
+        )
+        raw_reset = secrets.token_urlsafe(32)
+        token_hash = hashlib.sha256(raw_reset.encode("utf-8")).hexdigest()
+        db.auth_tokens.insert_one({
+            "user_id": user_doc["_id"],
+            "purpose": "password_reset",
+            "token_hash": token_hash,
+            "used": False,
+            "created_at": now,
+            "expires_at": now + timedelta(minutes=30),
+        })
+        public_url = (current_app.config.get("APP_PUBLIC_URL") or "http://localhost:5173").rstrip("/")
+        reset_url = f"{public_url}/reset-password?{urlencode({'token': raw_reset})}"
+        sent, code_str, _ = send_password_reset_email(user_doc["email"], user_doc.get("name", ""), reset_url, db=db)
+        if not sent:
+            current_app.logger.warning("Password reset email delivery failed: %s", code_str)
+
+    # Always return generic 200 to prevent account enumeration
     return ok(
         {
             "accepted": True,
-            "message": "If an account exists for that email, recovery instructions have been queued.",
+            "message": "If an account exists for that email, password reset instructions have been sent.",
         }
     )
+
+
+@auth_bp.post("/reset-password")
+@rate_limit("auth_recovery")
+def reset_password():
+    db = current_app.extensions.get("db")
+    if db is None:
+        return err("DB_UNAVAILABLE", "Database is not configured.", 503)
+
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict) or contains_nosql_operators(payload):
+        return err("VALIDATION_ERROR", "Invalid request body.", 400)
+
+    raw_token = clean_str(payload.get("token", ""), max_len=200)
+    new_password = payload.get("password", "")
+    if not raw_token:
+        return err("VALIDATION_ERROR", "Reset token is required.", 400)
+
+    pw_ok, pw_msg = validate_password_strength(new_password)
+    if not pw_ok:
+        return err("VALIDATION_ERROR", pw_msg, 400)
+
+    now = datetime.now(timezone.utc)
+    token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+    tok_doc = db.auth_tokens.find_one_and_update(
+        {"token_hash": token_hash, "purpose": "password_reset", "used": False, "expires_at": {"$gt": now}},
+        {"$set": {"used": True, "used_at": now}},
+    )
+    if not tok_doc:
+        return err("INVALID_OR_EXPIRED_TOKEN", "This password reset link is invalid or has expired.", 400)
+
+    uid = tok_doc["user_id"]
+    db.users.update_one(
+        {"_id": uid},
+        {"$set": {"password_hash": hash_password(new_password), "email_verified": True, "updated_at": now}},
+    )
+    # Revoke all active sessions after password reset
+    db.sessions.update_many(
+        {"user_id": uid, "revoked": False},
+        {"$set": {"revoked": True, "revoked_at": now}},
+    )
+    db.audit_logs.insert_one({
+        "actor_id": uid,
+        "role": "user",
+        "operation": "auth.password_reset",
+        "target_id": str(uid),
+        "outcome": "success",
+        "created_at": now,
+    })
+    return ok({"reset": True, "message": "Your password has been updated. Please sign in with your new password."})
 
 
 @auth_bp.post("/verify")
@@ -297,7 +508,7 @@ def request_verification():
     if not email_status["configured"]:
         return err(
             "INTEGRATION_UNCONFIGURED",
-            "Transactional email service (Brevo) is not configured on this server.",
+            "Password recovery email is not available right now. Please try again later.",
             503,
             email_status,
         )

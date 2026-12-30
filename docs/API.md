@@ -14,8 +14,9 @@ Response envelope:
 - `POST /api/v1/auth/login` — Authenticates email/password (`200`). Generic `401 INVALID_CREDENTIALS` on mismatch; `403 ACCOUNT_SUSPENDED` if suspended.
 - `POST /api/v1/auth/logout` — Authenticated + CSRF (`X-CSRF-Token`). Revokes session in MongoDB and clears cookies (`200`).
 - `GET /api/v1/auth/me` — Authenticated (`200`). Returns current user, role, profile summary, and `csrf_token`.
-- `GET /api/v1/auth/google/start`, `GET /api/v1/auth/google/callback` — Returns `503 INTEGRATION_UNCONFIGURED` until Google OAuth env vars are set.
-- `POST /api/v1/auth/forgot-password`, `POST /api/v1/auth/verify` — Returns `503 INTEGRATION_UNCONFIGURED` until Brevo env vars are set.
+- `GET /api/v1/auth/google/start`, `GET /api/v1/auth/google/callback` — Google OIDC sign-in/register with PKCE `S256`, single-use `oauth_states`, RS256 JWKS ID token signature verification, `403` admin block, and strict no-auto-link on password-only emails (`503 INTEGRATION_UNCONFIGURED` when unconfigured).
+- `POST /api/v1/auth/forgot-password`, `POST /api/v1/auth/reset-password` — Rate-limited, anti-enumeration password recovery (`200` generic) via Brevo HTTP API v3 (`280/day` cap), single-use 30-min SHA-256 hashed tokens, session revocation, and audit logging (`503` when Brevo unconfigured).
+- `POST /api/v1/auth/verify` — Authenticated email verification request (`503` when Brevo unconfigured).
 
 ## Resumes (Stage 2 — `job_seeker` only)
 - `POST /api/v1/resumes` — Multipart upload (`file`, PDF/DOCX `<= 2 MB`, max 3 versions). Validates magic bytes/structure, stores in MongoDB GridFS, runs hybrid extraction, sets active (`201`).
