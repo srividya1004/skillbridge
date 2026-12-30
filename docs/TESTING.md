@@ -97,7 +97,12 @@
   - **Seeker Dashboard Synchronization & Isolation**: Verified `GET /api/v1/users/me/dashboard` reflects real gaps, roadmaps, ATS scores, recommendations, and assessments with full cross-user isolation.
   - Multi-industry skill gaps without a resume, partial external job snippet limitation (`readiness_score: None`), multi-role Skill Tree Roadmaps, consecutive assessment unseen-question prioritization (`revision_mode`), and Learning Hub filters/link reporting.
 - **Frontend Lint & Production Build**: `npm run lint` (`0` errors, `2` pre-existing context warnings) and `npm run build` (`25.94s`) passed.
-- **Stage 4 + Dashboard Authenticated Playwright Suite**: Verified `/seeker` Dashboard + `/seeker/gaps`, `/seeker/roadmap`, `/seeker/learning`, `/seeker/assessments`, `/seeker/insights` across `390px`, `768px`, and `1440px` in `light` and `dark` themes (`0` horizontal overflow, `0` console/page errors). All synthetic test users cleaned up.
+- **Stage 4 + Dashboard Authenticated Playwright Suite (Local & Hosted)**: Verified `/seeker/onboarding` (actual resume status, no outdated Coming Soon), `/seeker` Dashboard, `/seeker/gaps`, `/seeker/roadmap`, `/seeker/learning`, `/seeker/assessments` (7 DB-backed skills in dropdown), and `/seeker/insights` across `390px`, `768px`, and `1440px` in `light` and `dark` themes (`0` horizontal overflow, `0` console/page errors).
+- **Hosted Stage 4 Pilot Verification (`https://skillbridge-kohl-six.vercel.app`, commit `8693285`)**:
+  - `GET /api/v1/health/ready`: `200` (`database: connected`).
+  - MongoDB `skillbridge_pilot` catalog initialized (`7` assessment skills including `Java`, `9` career roles including `Java Backend Developer`, `34` verified Learning Hub resources).
+  - Multi-role roadmaps (`Java Backend Developer`, `Digital Marketing Specialist`), Java 10-question assessment start, unsupported skill `404` + `suggested_resources`, Insights (`sample_size: 39`), and cross-user isolation (`404` on User A's assessment, empty User B dashboard) all passed.
+  - All `3` synthetic hosted test users (`2` API + `1` Playwright) cleaned up from `skillbridge_pilot`.
 - **Known Limitations (Stage 4)**:
   - Adaptive question bank currently covers 6 core multi-industry skills (`Python`, `SQL`, `JavaScript`, `Digital Marketing`, `Financial Modeling`, `Talent Acquisition`); unsupported skills are reported honestly rather than returning unvalidated questions.
   - Company & Industry Insights reflect only active listings stored in SkillBridge and warn when sample sizes are small.
