@@ -35,6 +35,20 @@
 - **Result**: **16/16 passed, 0 failures**. Verified zero horizontal overflow, visible header logo (`naturalWidth > 0`), all 6 WebP 3D illustrations loaded (`naturalWidth > 0`, lazy-loaded below fold), zero footer logos + copyright present, visible `h1`, mobile hamburger menu at `320px`/`390px`/`457px`, Auth role toggle (`Job Seeker` / `Recruiter`) + disabled unconfigured Google Sign-In button, **zero browser console errors** (fixed unauthenticated `/auth/me` `401` noise in `AuthContext.jsx`), and accessible labels.
 - **Visual Screenshots Captured**: `landing_desktop_light_1440.png`, `landing_desktop_dark_1440.png`, `landing_mobile_light_390.png`, `landing_mobile_dark_390.png`.
 
-## 5. Pending Verification (Next Step)
-- Live Google OAuth & Brevo email smoke tests (unconfigured in `.env`).
-- Public Render/Vercel HTTPS deployment smoke test.
+## 5. Hosted Public Pilot E2E & Responsive Verification (30 Dec 2026)
+- **Target URLs**: Frontend `https://skillbridge-kohl-six.vercel.app` → Proxied Backend `https://skillbridge-api-kath.onrender.com`
+- **Hosted API, Security & Concurrency Checks**:
+  - `GET /api/v1/health/ready` → `200 connected`; `GET /api/v1/auth/providers` → Google OAuth & Brevo honestly reported `configured: false`.
+  - `POST /api/v1/auth/register` (`role: "admin"`) → `403 FORBIDDEN_ROLE`.
+  - Synthetic `job_seeker`: register (`201`, `visibility: false`), session persistence (`/auth/me` `200`), CSRF enforcement (`403` without `X-CSRF-Token`, `200` with token), onboarding update (`200`), logout CSRF & session revocation (`401` after logout), and re-login (`200`).
+  - Synthetic `recruiter`: register (`201`, `verification_status: "pending"`), `/recruiter/company` (`200`), `/recruiter/jobs` gated (`403 RECRUITER_NOT_APPROVED`).
+  - Concurrent independent sessions (`ThreadPoolExecutor`, 2 simultaneous `job_seeker` sessions): verified isolated profiles and `403` cross-role denial.
+  - Database separation & cleanup: local `.env` set to `skillbridge_dev` (distinct from Render's `skillbridge_pilot`), and all 4 synthetic test accounts cleaned up from `skillbridge_pilot`.
+- **Hosted Playwright Chromium Responsive Suite**:
+  - **Command**: `E2E_BASE_URL=https://skillbridge-kohl-six.vercel.app node tests/e2e/responsive.mjs`
+  - **Result**: **16/16 viewport/theme combinations passed (`0` failures, `0` console errors)** across `320`, `390`, `457`, `768`, `1024`, `1366`, `1440`, `1920px` in `light` and `dark` themes.
+
+## 6. Mandatory Pending Items Before Real Users
+- Google OAuth live configuration & smoke test (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`).
+- Brevo transactional email live configuration & smoke test (`BREVO_API_KEY`, `BREVO_SENDER_EMAIL`).
+- Separate least-privilege MongoDB Atlas credentials for pilot (`skillbridge_pilot`) vs. local dev (`skillbridge_dev`).

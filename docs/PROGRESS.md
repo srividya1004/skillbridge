@@ -24,8 +24,8 @@ The milestone list is consolidated from earlier planning discussions; this perce
 
 ## Actual project status
 Implementation: Stage 1 foundation implemented locally (F01/F02 core vertical slice + F21/F22 deployment/security foundation).
-Testing: Backend `pytest` 8/8 passed; live MongoDB Atlas + E2E API checks passed; frontend `eslint` 0 errors, `vite build` passed (27.40s), and Playwright Chromium responsive suite passed across 16 viewport/theme combinations (320, 390, 457, 768, 1024, 1366, 1440, 1920px in light/dark themes, 0 failures) with desktop & mobile screenshots verified. Hosted URL checks remain pending.
-Deployment: Backend live on Render Free (`https://skillbridge-api-kath.onrender.com`, MongoDB Atlas readiness verified); `frontend/vercel.json` configured for Vercel Hobby deployment.
+Testing: Backend `pytest` 8/8 passed; frontend `eslint` 0 errors & `vite build` passed; live hosted E2E API/CSRF/RBAC/concurrency tests & Playwright Chromium responsive suite (16/16 viewports 320–1920px, 0 console errors) passed on `https://skillbridge-kohl-six.vercel.app`.
+Deployment: Stage 1 public pilot live and verified — Frontend `https://skillbridge-kohl-six.vercel.app` (Vercel Hobby), Backend `https://skillbridge-api-kath.onrender.com` (Render Free), MongoDB Atlas (`skillbridge_pilot`).
 
 ## Daily delivery schedule
 | Date | Learn first | Build and integrate | Completion evidence |
@@ -44,7 +44,7 @@ Test each increment and deploy early; do not wait until Jan 5. The timeline is c
 All F01–F22 from PRD start as Not started. For each requirement use status: Ready for coding / In progress / Implemented unverified / Tested locally / Tested hosted / Blocked. Only count acceptance after required evidence. Track both local and hosted tests and unresolved dependencies.
 | Requirement | Coding | Tests | Hosted |
 |---|---|---|---|
-| F01 auth, F02 onboarding | In progress (Stage 1 email/password, RBAC, onboarding implemented; OAuth/Brevo unconfigured) | Tested locally (pytest + live Atlas E2E) | Not deployed |
+| F01 auth, F02 onboarding | In progress (Stage 1 email/password, RBAC, onboarding implemented; OAuth/Brevo unconfigured) | Tested locally & hosted (pytest + E2E) | Deployed (`https://skillbridge-kohl-six.vercel.app`) |
 | F03 resume, F04 extraction | Not started | Not run | Not deployed |
 | F05 ATS, F06 rewriting | Not started | Not run | Not deployed |
 | F07 jobs, F08 ranking | Not started | Not run | Not deployed |
@@ -54,7 +54,7 @@ All F01–F22 from PRD start as Not started. For each requirement use status: Re
 | F16 applications, F17 notifications | Not started | Not run | Not deployed |
 | F18 admin | Not started | Not run | Not deployed |
 | F19 AI, F20 actions | Not started | Not run | Not deployed |
-| F21 deployment, F22 concurrency | Not started | Not run | Not deployed |
+| F21 deployment, F22 concurrency | Stage 1 foundation implemented | Tested locally & hosted (concurrent sessions + Playwright 16/16) | Deployed (`https://skillbridge-kohl-six.vercel.app`) |
 
 ## Open dependency decisions / checks
 - Verify Antigravity, Python 3.11 or 3.12 (choose actual compatible dependencies), Node LTS, npm and Git on developer laptop.
@@ -72,7 +72,7 @@ Concept learned: Flask app factory, bounded MongoClient, Argon2id, HttpOnly+CSRF
 Requirement IDs: F01, F02, F21, F22 (Stage 1 foundation)
 Commit: `31a235f` (Stage 1 foundation) + Stage 1 final UI & Playwright responsive suite pushed to `main`
 Commands and test outcomes: `pytest backend/tests -v` (8 passed); `npm run lint` (0 errors); `npm run build` (built in 27.40s); `node tests/e2e/responsive.mjs` (Playwright Chromium: 16/16 viewport/theme checks passed across 320–1920px including 457px, 0 failures); live MongoDB Atlas `/api/v1/health/ready` (`200 connected`) and E2E auth/CSRF/onboarding/RBAC checks passed.
-Hosted URL / deployment evidence: Backend live at `https://skillbridge-api-kath.onrender.com` (MongoDB Atlas readiness connected); `frontend/vercel.json` updated for Vercel Hobby.
-Actual changes: Locked approved visual identity in `docs/DESIGN_SYSTEM.md`; separated dev (`skillbridge_dev`) vs pilot (`skillbridge_pilot`) DB configs; eliminated unauthenticated `401` console noise in `AuthContext.jsx`; implemented 6 WebP-optimized 3D isometric illustrations (`frontend/public/illustrations/*.webp`) with alternating feature sections and lazy-loading; verified `pytest` (8/8), `eslint` (0 errors), `vite build` (13.47s), Playwright (16/16, 0 console errors), and live Atlas smoke; prepared Render + Vercel deployment configs.
-Blocker and next step: Deploy frontend on Vercel Hobby (using updated `frontend/vercel.json`) and verify end-to-end hosted HTTPS flows before starting Stage 2.
+Hosted URL / deployment evidence: Frontend `https://skillbridge-kohl-six.vercel.app` & Backend `https://skillbridge-api-kath.onrender.com` verified live (`200 connected`, hosted E2E API/concurrency/CSRF/RBAC & Playwright 16/16 passed; 4 synthetic accounts cleaned up).
+Actual changes: Locked approved visual identity in `docs/DESIGN_SYSTEM.md`; separated dev (`skillbridge_dev`) vs pilot (`skillbridge_pilot`) DBs; eliminated unauthenticated `401` console noise; deployed Stage 1 pilot on Render + Vercel and verified live hosted flows.
+Blocker and next step: Mandatory before real users — configure Google OAuth, Brevo email, and separate least-privilege pilot DB credentials; ready for Stage 2 review.
 Confirmed changes (user approval only): Normalized `*.md.md` doc filenames to `*.md`.
