@@ -42,6 +42,10 @@ class BaseConfig:
     BREVO_SENDER_EMAIL = os.getenv("BREVO_SENDER_EMAIL", "").strip()
     BREVO_SENDER_NAME = os.getenv("BREVO_SENDER_NAME", "SkillBridge").strip()
 
+    # Jooble India API (disabled if unconfigured; 100/day official free limit)
+    JOOBLE_API_KEY = os.getenv("JOOBLE_API_KEY", "").strip()
+    JOOBLE_DAILY_LIMIT = int(os.getenv("JOOBLE_DAILY_LIMIT", "100"))
+
     APP_PUBLIC_URL = os.getenv("APP_PUBLIC_URL", "http://localhost:5173").strip()
     MAX_CONTENT_LENGTH = 2 * 1024 * 1024  # 2 MB initial limit per SRD
     RATE_LIMIT_AUTH_MAX = int(os.getenv("RATE_LIMIT_AUTH_MAX", "15"))

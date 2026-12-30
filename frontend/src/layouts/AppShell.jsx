@@ -42,7 +42,7 @@ const NAV_BY_ROLE = {
       items: [
         { to: "/seeker/resume", label: "Resume Analyzer", icon: FileText },
         { to: "/seeker/ats", label: "ATS Checker", icon: FileSearch },
-        { to: "/seeker/jobs", label: "Job Explorer", icon: Compass, pending: true },
+        { to: "/seeker/jobs", label: "Job Explorer", icon: Compass },
         { to: "/seeker/gaps", label: "Skill Gap", icon: Target, pending: true },
         { to: "/seeker/insights", label: "Company Insights", icon: BarChart3, pending: true },
       ],

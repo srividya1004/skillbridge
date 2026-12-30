@@ -24,7 +24,7 @@ The milestone list is consolidated from earlier planning discussions; this perce
 
 ## Actual project status
 Implementation: Stage 1 foundation implemented locally (F01/F02 core vertical slice + F21/F22 deployment/security foundation).
-Testing: Backend `pytest` 17/17 passed (Stage 1 + Stage 2, including F1=1.000, negation/ambiguity, distinct resume scoring & cross-resume comparability); frontend `eslint` 0 errors, `vite build` passed (30.61s), and authenticated ATS Playwright suite passed (6/6 viewports/themes).
+Testing: Backend `pytest` 23/23 passed (Stages 1–3, including HTML entity unescape, HR taxonomy, persistent MongoDB quota/cache & concurrent race tests); frontend `eslint` 0 errors, `vite build` passed (22.90s), live 4-industry Jooble searches passed (`4/100` quota), and authenticated Playwright passed (6/6 viewports/themes).
 Deployment: Stage 1 public pilot live and verified — Frontend `https://skillbridge-kohl-six.vercel.app` (Vercel Hobby), Backend `https://skillbridge-api-kath.onrender.com` (Render Free), MongoDB Atlas (`skillbridge_pilot`).
 
 ## Daily delivery schedule
@@ -47,7 +47,7 @@ All F01–F22 from PRD start as Not started. For each requirement use status: Re
 | F01 auth, F02 onboarding | In progress (Stage 1 email/password, RBAC, onboarding implemented; OAuth/Brevo unconfigured) | Tested locally & hosted (pytest + E2E) | Deployed (`https://skillbridge-kohl-six.vercel.app`) |
 | F03 resume, F04 extraction | Implemented & deployed (PDF/DOCX, GridFS, spaCy PhraseMatcher, review/confirm) | Tested locally & hosted (pytest + GridFS E2E) | Deployed (`https://skillbridge-kohl-six.vercel.app`) |
 | F05 ATS, F06 rewriting | Implemented & deployed (General without role, Job-Specific with role/JD, PDF report) | Tested locally & hosted (pytest + hosted E2E) | Deployed (`https://skillbridge-kohl-six.vercel.app`) |
-| F07 jobs, F08 ranking | Not started | Not run | Not deployed |
+| F07 jobs, F08 ranking | Implemented locally (Jooble India `in.jooble.org` + quota/cache + TF-IDF 40/40/10/10 + Job Explorer) | Tested locally (pytest + live Jooble API + Playwright) | Pending deploy |
 | F09 gaps/insights, F10 roadmap | Not started | Not run | Not deployed |
 | F11 learning, F12 assessment, F13 progress | Not started | Not run | Not deployed |
 | F14 recruiter jobs, F15 discovery | Not started | Not run | Not deployed |
@@ -67,12 +67,12 @@ All F01–F22 from PRD start as Not started. For each requirement use status: Re
 - Proposed pilot operational limits in SRD (file sizes, number of active versions, performance targets, question count) need validation and review; no unapproved scope change.
 
 ## Daily entry template
-Date / task: 2026-12-29 / Stage 1 Foundation
-Concept learned: Flask app factory, bounded MongoClient, Argon2id, HttpOnly+CSRF cookies, Vite+Tailwind+React DayPicker design system.
-Requirement IDs: F01, F02, F21, F22 (Stage 1 foundation)
-Commit: `31a235f` (Stage 1 foundation) + Stage 1 final UI & Playwright responsive suite pushed to `main`
-Commands and test outcomes: `pytest backend/tests -v` (8 passed); `npm run lint` (0 errors); `npm run build` (built in 27.40s); `node tests/e2e/responsive.mjs` (Playwright Chromium: 16/16 viewport/theme checks passed across 320–1920px including 457px, 0 failures); live MongoDB Atlas `/api/v1/health/ready` (`200 connected`) and E2E auth/CSRF/onboarding/RBAC checks passed.
-Hosted URL / deployment evidence: Stage 2 live on `https://skillbridge-kohl-six.vercel.app` & `https://skillbridge-api-kath.onrender.com` (`3a10007`). Hosted smoke passed: `gen1=79.68`, `gen2=82.81`, `job=67.72`, `pdf=3121 bytes`, `4/4` synthetic accounts cleaned.
-Actual changes: Removed target role selector from General ATS; labeled cross-resume comparisons; verified 17/17 pytest, lint/build, and hosted Stage 2 E2E, isolation, concurrency, and latency.
-Blocker and next step: Check Render dashboard RSS memory; keep Google OAuth, Brevo, and separate pilot DB credentials tracked before real users. Ready for Stage 3 approval.
-Confirmed changes (user approval only): Normalized `*.md.md` doc filenames to `*.md`.
+Date / task: 2026-12-30 / Stage 3 Job Recommendation Engine & Job Explorer
+Concept learned: Hybrid job normalization, HTML entity sanitization, persistent atomic MongoDB quota/cache (`100/day`, `00:00 UTC`), TF-IDF + weighted ranking (`40+40+10+10`), and user-first UI copy.
+Requirement IDs: F07, F08 (Stage 3)
+Commit: Local Stage 3 complete & verified (pending manual review before commit/deploy)
+Commands and test outcomes: `pytest backend/tests -v` (23 passed); `npm run lint` (0 errors); `npm run build` (22.90s); `node tests/e2e/ats_authenticated.mjs` (6/6 viewports/themes); live 4-industry Jooble India searches (`Digital Marketing`, `Finance`, `Human Resources`, `Python`) passed (`4/100` quota).
+Hosted URL / deployment evidence: Stage 1 & Stage 2 live at `https://skillbridge-kohl-six.vercel.app` & `https://skillbridge-api-kath.onrender.com`; Stage 3 pending manual review before deploy.
+Actual changes: Implemented Jooble India (`in.jooble.org`) adapter with atomic MongoDB quota/cache, HR taxonomy, HTML entity decoding, city alias matching, Job Explorer UI with Search Jobs button & comboboxes, ATS Checker link, and permanent standards in `DESIGN_SYSTEM.md`.
+Known limitations & pending items: External Jooble listings provide partial snippets (`is_partial_snippet: true`); text extraction cannot inspect visual PDF layout; Render Free has 512 MB RAM & 15-min idle sleep. Mandatory before real users: Google OAuth, Brevo email, Forgot Password, separate least-privilege pilot DB credentials.
+Remaining schedule (30 Dec 2026 -> 5 Jan 2027): Stage 3 final relevance, combobox, default Browse All Jobs cross-industry diversity, and intelligent-alternatives fixes verified (`25/25` pytest, `npm run lint`, `npm run build`, live multi-industry E2E, and authenticated Playwright `light`/`dark` across `390px`/`768px`/`1440px`) -> Stage 3 deployment & hosted verification -> Stage 4 (Skill Gaps, Roadmap, Learning Hub, Assessments, Progress, Recruiter/Admin/Applications/Notifications) -> Stage 5 (Hybrid SIE Assistant & Actions) -> Final E2E, security, load testing & public release by 5 Jan 2027.

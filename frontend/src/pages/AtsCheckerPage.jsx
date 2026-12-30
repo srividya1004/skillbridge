@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   AlertTriangle,
   Award,
@@ -29,13 +29,15 @@ const DEFAULT_ROLES = [
 ];
 
 export default function AtsCheckerPage() {
+  const location = useLocation();
+  const navState = location.state || {};
   const [resumes, setResumes] = useState([]);
   const [selectedResumeId, setSelectedResumeId] = useState("");
   const [roleOptions, setRoleOptions] = useState(DEFAULT_ROLES);
-  const [targetRole, setTargetRole] = useState("Backend Developer");
+  const [targetRole, setTargetRole] = useState(navState.targetRole || "Backend Developer");
   const [customRole, setCustomRole] = useState("");
-  const [mode, setMode] = useState("general");
-  const [jobDescription, setJobDescription] = useState("");
+  const [mode, setMode] = useState(navState.mode === "job_specific" ? "job_specific" : "general");
+  const [jobDescription, setJobDescription] = useState(navState.jobDescription || "");
 
   const [result, setResult] = useState(null);
   const [staleWarning, setStaleWarning] = useState(false);
@@ -255,7 +257,7 @@ export default function AtsCheckerPage() {
                 id="jdInput"
                 label="Paste Target Job Description"
                 required
-                hint="Evaluated against your selected resume using required/preferred skill coverage and TF-IDF cosine similarity."
+                hint="Evaluated against your selected resume using required/preferred skill coverage and keyword relevance."
               >
                 <textarea
                   id="jdInput"
@@ -306,7 +308,7 @@ export default function AtsCheckerPage() {
                 <div className="space-y-2.5 sm:col-span-7">
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge tone="info">
-                      {result.mode === "job_specific" ? "Job-Specific" : "General"} • v{result.resume_version} • Rubric {result.rubric_version}
+                      {result.mode === "job_specific" ? "Job-Specific" : "General"} • v{result.resume_version}
                     </StatusBadge>
                     {result.comparable && result.score_delta !== null && (
                       <StatusBadge tone={result.score_delta >= 0 ? "success" : "warning"}>

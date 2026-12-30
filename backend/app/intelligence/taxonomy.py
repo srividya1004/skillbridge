@@ -57,6 +57,12 @@ SKILL_TAXONOMY = [
     {"slug": "six-sigma", "label": "Six Sigma", "industry": "Core Engineering", "category": "Quality", "aliases": ["lean manufacturing", "quality assurance"]},
     {"slug": "supply-chain", "label": "Supply Chain Management", "industry": "Core Engineering", "category": "Operations", "aliases": ["inventory control", "logistics"]},
     {"slug": "embedded-systems", "label": "Embedded Systems", "industry": "Core Engineering", "category": "Hardware", "aliases": ["iot", "microcontrollers"]},
+
+    # Human Resources
+    {"slug": "talent-acquisition", "label": "Talent Acquisition", "industry": "Human Resources", "category": "HR", "aliases": ["recruitment", "recruiting", "sourcing"]},
+    {"slug": "hr-operations", "label": "HR Operations", "industry": "Human Resources", "category": "HR", "aliases": ["human resources", "hris", "employee relations"]},
+    {"slug": "payroll", "label": "Payroll Management", "industry": "Human Resources", "category": "HR", "aliases": ["payroll", "compensation and benefits"]},
+    {"slug": "performance-management", "label": "Performance Management", "industry": "Human Resources", "category": "HR", "aliases": ["talent management", "onboarding"]},
 ]
 
 AMBIGUOUS_SHORT_ALIASES = {"py", "js", "ts", "ml"}

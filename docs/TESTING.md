@@ -61,6 +61,27 @@
   - **Measured Hosted Response Times**: `ready=962 ms`, `upload_parse=4923 ms`, `gen_ats=2205 ms`, `job_ats=1928 ms`, `pdf_report=976 ms`.
   - **Cleanup**: `4/4` synthetic test users and all associated GridFS blobs, analyses, and ATS evaluations removed.
 
+## 8. Stage 3 Hybrid Jobs & Recommendation Engine (30 Dec 2026)
+- **Pytest (`.\.venv\Scripts\python.exe -m pytest backend\tests -v`)**: **25 passed, 0 failed** (`5.62s`).
+  - Verified `JOOBLE_DAILY_LIMIT=100`, midnight UTC reset key, persistent MongoDB `provider_quotas` & `provider_cache` surviving simulated server restart, atomic concurrent quota cap (`ThreadPoolExecutor`), HTML entity decoding (`&nbsp;`, `&amp;`, `&ndash;`), `posted_at: None` vs `updated_at` truthiness, HR skill extraction, ranked ordering, `N/A` vs `unknown` policy, internal-over-external deduplication, unconfigured/timeout/quota-exhausted Jooble fallback, per-user saved-job isolation, strict role/domain synonym matching (excluding unrelated jobs like `"Digital Python Developer"` on `"Digital Marketing"` and boilerplate description matches on `"Human Resources"`), separate `alternatives` with plain-English `mismatch_reasons`, honest empty state, and default Browse All Jobs cross-industry diversity (`round-robin` across genuine cached/internal industries independent of user resume).
+- **Frontend Lint & Build**: `npm run lint` (`0` errors, `2` pre-existing context warnings) and `npm run build` (`21.12s`) passed.
+- **Authenticated Playwright UI Suites**:
+  - `node tests/e2e/ats_authenticated.mjs` (run from `frontend/`): **6/6 viewport/theme combinations passed** (`390px`, `768px`, `1440px` in `light` and `dark`, `0` failures).
+  - Job Explorer Playwright E2E (`/seeker/jobs`): verified `SearchableCombobox` reopening when `"Digital Marketing"` is already selected, `"Relevant Alternatives (Close Matches)"` rendering, `0` horizontal overflow across `390px`, `768px`, `1440px` in `light` and `dark` themes, and `0` console/page errors.
+- **Live Multi-Industry & Alternative Search E2E (`http://localhost:5173/api/v1`)**:
+  - `Digital Marketing | Bengaluru`: `0` exact in Bengaluru -> `10` relevant Digital Marketing alternatives in Mumbai (`['Different location (Mumbai)']`); with `remote + full_time` -> `['Different location (Mumbai)', 'Onsite instead of remote']`.
+  - `Python Developer | Bengaluru`: `5` exact matches in Bangalore.
+  - `Finance | Mumbai`: `4` exact matches in Mumbai/Thane + `10` Finance alternatives in Bangalore.
+  - `Human Resources | Hyderabad`: `0` exact in Hyderabad -> relevant HR alternatives (`Assistant Manager - HR Generalist @ Bangalore`).
+  - `Internship + Remote`: `0` exact -> `10` alternatives with `['Onsite instead of remote', 'Full-time instead of internship']`.
+  - `Quantum Blockchain Astronaut | Bengaluru`: `0` exact, `0` alternatives (honest empty state).
+  - Combined Jooble quota verified at `4/100` (`resets_at_utc: 00:00 UTC`).
+
+- **Known Limitations (Stage 3)**:
+  - External Jooble India listings often omit `work_mode`, `job_type`, and original `posted_at` (providing `updated_at` and partial snippets); SkillBridge reports `"Not specified"` / `"Updated"` honestly rather than inferring `"onsite"` or fabricating posting dates.
+  - `ROLE_SYNONYMS` covers major domains (`digital marketing`, `human resources`, `software engineer`, `python developer`, `finance`); niche or multi-word custom queries fall back to all-token matching.
+  - Combined local + pilot environments share the `100/day` Jooble free-tier API quota.
+
 ## 6. Mandatory Pending Items Before Real Users
 - Google OAuth live configuration & smoke test (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`).
 - Brevo transactional email live configuration & smoke test (`BREVO_API_KEY`, `BREVO_SENDER_EMAIL`).

@@ -66,6 +66,16 @@ async function run() {
         if (!atsCheck.hasResumeSelect || !atsCheck.hasH1) {
           failures.push(`[${theme} ${vp.width}px] Missing ATS Checker controls`);
         }
+
+        // Navigate to Job Explorer
+        await page.goto(`${BASE_URL}/seeker/jobs`, { waitUntil: "networkidle" });
+        await page.waitForTimeout(200);
+        const jobsCheck = await page.evaluate(() => ({
+          overflow: document.documentElement.scrollWidth > window.innerWidth,
+          hasH1: Boolean(document.querySelector("h1")?.innerText.includes("Job Explorer")),
+        }));
+        if (jobsCheck.overflow) failures.push(`[${theme} ${vp.width}px] Job Explorer horizontal overflow`);
+        if (!jobsCheck.hasH1) failures.push(`[${theme} ${vp.width}px] Missing Job Explorer heading`);
         if (errors.length > 0) failures.push(`[${theme} ${vp.width}px] Errors: ${errors.join("; ")}`);
 
         await context.close();

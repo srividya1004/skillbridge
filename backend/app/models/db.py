@@ -66,3 +66,11 @@ def ensure_indexes(db):
     db.resumes.create_index([("owner_id", ASCENDING), ("created_at", DESCENDING)], name="idx_resume_owner_time")
     db.resume_analyses.create_index([("owner_id", ASCENDING), ("resume_id", ASCENDING)], name="idx_analysis_owner_resume")
     db.ats_evaluations.create_index([("owner_id", ASCENDING), ("created_at", DESCENDING)], name="idx_ats_owner_time")
+
+    # Stage 3: jobs, saved_jobs, provider_quotas, provider_cache
+    db.jobs.create_index([("source", ASCENDING), ("external_id", ASCENDING)], unique=True, name="uniq_job_source_ext")
+    db.jobs.create_index([("status", ASCENDING), ("posted_at", DESCENDING)], name="idx_job_status_posted")
+    db.saved_jobs.create_index([("user_id", ASCENDING), ("job_id", ASCENDING)], unique=True, name="uniq_saved_user_job")
+    db.provider_quotas.create_index([("provider", ASCENDING), ("day", ASCENDING), ("key_fingerprint", ASCENDING)], unique=True, name="uniq_provider_day_key")
+    db.provider_cache.create_index([("cache_key", ASCENDING)], unique=True, name="uniq_provider_cache_key")
+    db.provider_cache.create_index([("expires_at", ASCENDING)], expireAfterSeconds=0, name="ttl_provider_cache_expires")

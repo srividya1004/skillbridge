@@ -35,6 +35,12 @@ Response envelope:
 - `POST /api/v1/ats/{id}/rewrite-suggestions` — CSRF required. Generates non-fabricating bullet/section rewrite suggestions (`200`).
 - `POST /api/v1/ats/{id}/apply-rewrites` — CSRF required. Applies user-approved bullet edits (`200`).
 
+## Jobs & Recommendations (Stage 3)
+- `GET /api/v1/jobs` — Search & filter active jobs (`q`, `location`, `work_mode`, `industry`, `source`, `sync=1`, `page`, `limit`). Returns `{items, provider_status}` (`200`).
+- `GET /api/v1/jobs/recommendations` — `job_seeker` only (`200`). Ranks active jobs using TF-IDF (`40`) + Required Skill Coverage (`40`) + Experience (`10`) + Education (`10`), normalized over applicable weights; accepts optional `resume_id`.
+- `GET /api/v1/jobs/{id}` — Returns job details including `is_partial_snippet` and `source_url` (`200`).
+- `POST /api/v1/jobs/{id}/save`, `DELETE /api/v1/jobs/{id}/save`, `GET /api/v1/jobs/saved` — `job_seeker` + CSRF (`200`).
+
 ## Profiles & RBAC (Stage 1)
 - `GET /api/v1/users/me/profile` — `job_seeker` only (`200`).
 - `PATCH /api/v1/users/me/profile` — `job_seeker` + CSRF (`200`). Updates `career_stage`, `target_roles`, `other_role`, `location`, `work_modes`, `skills`, `availability_date`, `visibility`, `onboarding_completed`.

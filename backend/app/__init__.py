@@ -5,6 +5,7 @@ from flask_cors import CORS
 from app.api.ats import ats_bp
 from app.api.auth import auth_bp
 from app.api.health import health_bp
+from app.api.jobs import jobs_bp
 from app.api.profiles import profiles_bp
 from app.api.resumes import resumes_bp
 from app.config import CONFIG_MAP
@@ -51,5 +52,6 @@ def create_app(config_name=None, db_override=None):
     app.register_blueprint(profiles_bp)
     app.register_blueprint(resumes_bp)
     app.register_blueprint(ats_bp)
+    app.register_blueprint(jobs_bp)
 
     return app

@@ -12,3 +12,7 @@ No production in-memory database fallback is permitted.
 | `recruiter_profiles` | `user_id`, `company_name`, `company_website`, `verification_status` (default `pending`), `correction_reason` | Unique `user_id`; `verification_status` |
 | `companies` | `name`, `name_normalized`, `industry_id`, `website`, `verified` | `name_normalized` |
 | `audit_logs` | `actor_id`, `role`, `operation`, `target_id`, `outcome`, `created_at` | `(actor_id, created_at)` |
+| `jobs` | `source` (`internal` \| `jooble`), `external_id`, `source_url`, `title`, `company_name`, `location`, `work_mode`, `industry`, `description`, `is_partial_snippet`, `required_skills`, `status`, `posted_at`, `expires_at` | Unique `(source, external_id)`; `(status, posted_at)` |
+| `saved_jobs` | `user_id`, `job_id`, `saved_at` | Unique `(user_id, job_id)` |
+| `provider_quotas` | `provider`, `day` (UTC `YYYY-MM-DD`), `key_fingerprint`, `count`, `updated_at` | Unique `(provider, day, key_fingerprint)` |
+| `provider_cache` | `cache_key`, `items`, `expires_at` | Unique `cache_key`; TTL on `expires_at` |

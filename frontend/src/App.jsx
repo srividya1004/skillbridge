@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import AtsCheckerPage from "./pages/AtsCheckerPage";
 import AuthPage from "./pages/AuthPage";
+import JobExplorerPage from "./pages/JobExplorerPage";
 import LandingPage from "./pages/LandingPage";
 import ResumeAnalyzerPage from "./pages/ResumeAnalyzerPage";
 import {
@@ -75,6 +76,14 @@ export default function App() {
                 element={
                   <ProtectedRoute allowedRoles={["job_seeker"]}>
                     <AtsCheckerPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/seeker/jobs"
+                element={
+                  <ProtectedRoute allowedRoles={["job_seeker"]}>
+                    <JobExplorerPage />
                   </ProtectedRoute>
                 }
               />
