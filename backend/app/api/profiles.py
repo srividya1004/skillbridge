@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from flask import Blueprint, current_app, g, request
 from app.security.csrf import require_csrf
-from app.security.rbac import require_approved_recruiter, require_role
+from app.security.rbac import require_role
 from app.security.sanitize import clean_str, clean_str_list, contains_nosql_operators
 from app.utils.responses import err, ok
 
@@ -111,27 +111,3 @@ def update_seeker_privacy():
     )
     doc = db.job_seeker_profiles.find_one({"user_id": g.current_user["_id"]})
     return ok({"visibility": bool(doc.get("visibility", False))})
-
-
-@profiles_bp.get("/recruiter/company")
-@require_role("recruiter")
-def get_recruiter_company():
-    db = current_app.extensions.get("db")
-    rec = db.recruiter_profiles.find_one({"user_id": g.current_user["_id"]})
-    if not rec:
-        return err("NOT_FOUND", "Recruiter profile not found.", 404)
-    return ok(
-        {
-            "company_name": rec.get("company_name", ""),
-            "company_website": rec.get("company_website", ""),
-            "verification_status": rec.get("verification_status", "pending"),
-            "correction_reason": rec.get("correction_reason", ""),
-        }
-    )
-
-
-@profiles_bp.get("/recruiter/jobs")
-@require_approved_recruiter
-def list_recruiter_jobs_gate():
-    """Stage 1 RBAC gate: only approved recruiters can access protected recruiter job actions."""
-    return ok({"items": [], "stage": "Stage 1 foundation - job CRUD in Stage 4"})

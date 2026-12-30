@@ -88,6 +88,14 @@ def ensure_indexes(db):
     db.learning_resources.create_index([("skill_normalized", ASCENDING), ("active", ASCENDING), ("access_type", ASCENDING)], name="idx_resource_lookup")
     db.role_requirements.create_index([("role_key", ASCENDING)], unique=True, name="uniq_role_req_key")
 
+    # Stage 5: applications, notifications, recruiter jobs index
+    db.jobs.create_index([("recruiter_id", ASCENDING), ("status", ASCENDING), ("posted_at", DESCENDING)], name="idx_job_recruiter_status")
+    db.applications.create_index([("applicant_id", ASCENDING), ("job_id", ASCENDING)], unique=True, name="uniq_app_applicant_job")
+    db.applications.create_index([("job_id", ASCENDING), ("status", ASCENDING), ("submitted_at", DESCENDING)], name="idx_app_job_status")
+    db.applications.create_index([("applicant_id", ASCENDING), ("submitted_at", DESCENDING)], name="idx_app_applicant_time")
+    db.notifications.create_index([("recipient_id", ASCENDING), ("created_at", DESCENDING)], name="idx_notif_recipient_time")
+    db.notifications.create_index([("recipient_id", ASCENDING), ("dedupe_key", ASCENDING)], unique=True, sparse=True, name="uniq_notif_dedupe")
+
     from app.intelligence.career_dev import ensure_career_dev_catalog
 
     ensure_career_dev_catalog(db)

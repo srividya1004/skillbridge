@@ -62,3 +62,16 @@ Response envelope:
 - `POST /api/v1/assessments/{id}/answer` — `job_seeker` + CSRF (`200`). Server-side grading, adapts difficulty, returns feedback & next question or final score.
 - `GET /api/v1/assessments/{id}/result`, `GET /api/v1/assessments/history` — `job_seeker` (`200`). Owner-scoped results and skill-level assessment evidence.
 - `GET /api/v1/users/me/dashboard` — `job_seeker` (`200`). Returns real aggregated ATS scores/trend, career readiness, top 3 recommended jobs, saved jobs count, active roadmap progress, learning progress, assessments summary, and recent activity.
+
+## Recruiter, Applications, Notifications & Admin (Stage 5)
+- `GET/PATCH /api/v1/recruiter/company` — `recruiter` + CSRF (`200`). View/update company details; resets `rejected`/`correction_requested` to `pending` on resubmit.
+- `GET /api/v1/recruiter/dashboard` — `recruiter` (`200`). Real active jobs, application pipeline counts, and top consented candidate matches.
+- `GET/POST /api/v1/recruiter/jobs`, `PATCH /api/v1/recruiter/jobs/{id}` — Approved `recruiter` + CSRF (`200`/`201`). Create, edit, publish (`active`), or close internal jobs.
+- `GET /api/v1/recruiter/jobs/{id}/candidates` — Approved `recruiter` (`200`). Consent-aware (`visibility: true`) candidate ranking (`40/40/10/10`) separating `verified_matched_skills` from `self_reported_matched_skills`.
+- `GET /api/v1/recruiter/jobs/{id}/applications` — Approved `recruiter` (`200`). Lists applications for recruiter's own job.
+- `POST /api/v1/applications`, `GET /api/v1/applications` — `job_seeker` + CSRF (`201`/`200`). Apply once to active `internal` jobs (`409` duplicate, `400` external redirect).
+- `PATCH /api/v1/applications/{id}/status` — Approved `recruiter` + CSRF (`200`). Updates stage (`applied`, `under_review`, `shortlisted`, `interview`, `selected`, `rejected`), appends `status_history`, logs `audit_logs`, and notifies applicant.
+- `GET /api/v1/notifications`, `PATCH /api/v1/notifications/{id}/read`, `POST /api/v1/notifications/read-all` — Authenticated (`200`). In-app alerts.
+- `GET /api/v1/admin/overview`, `/admin/recruiters`, `/admin/users`, `/admin/jobs`, `/admin/audit` — `admin` only (`200`).
+- `PATCH /api/v1/admin/recruiters/{id}/verification`, `/admin/users/{id}/status`, `/admin/jobs/{id}/moderation` — `admin` + CSRF (`200`).
+- `GET/POST /api/v1/admin/catalog/roles`, `POST /api/v1/admin/catalog/questions`, `POST /api/v1/admin/catalog/resources` — `admin` + CSRF (`200`/`201`). Expandable MongoDB catalog management.

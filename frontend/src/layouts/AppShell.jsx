@@ -3,6 +3,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import {
   Award,
   BarChart3,
+  Bell,
   BookOpen,
   Briefcase,
   Building2,
@@ -53,6 +54,8 @@ const NAV_BY_ROLE = {
         { to: "/seeker/roadmap", label: "Roadmap", icon: Map },
         { to: "/seeker/learning", label: "Learning Hub", icon: BookOpen },
         { to: "/seeker/assessments", label: "Assessments", icon: Award },
+        { to: "/seeker/applications", label: "Applications", icon: Briefcase },
+        { to: "/notifications", label: "Notifications", icon: Bell },
       ],
     },
     {
@@ -65,9 +68,10 @@ const NAV_BY_ROLE = {
       group: "Recruiter workspace",
       items: [
         { to: "/recruiter", label: "Dashboard", icon: LayoutDashboard, end: true },
-        { to: "/recruiter/jobs", label: "Manage Jobs", icon: Briefcase, pending: true },
-        { to: "/recruiter/talent", label: "Discover Talent", icon: Users, pending: true },
+        { to: "/recruiter/jobs", label: "Manage Jobs", icon: Briefcase },
+        { to: "/recruiter/talent", label: "Discover Talent", icon: Users },
         { to: "/recruiter/company", label: "Company Profile", icon: Building2 },
+        { to: "/notifications", label: "Notifications", icon: Bell },
         { to: "/recruiter/assistant", label: "SkillBridge AI", icon: MessageSquare, pending: true },
       ],
     },
@@ -77,9 +81,10 @@ const NAV_BY_ROLE = {
       group: "Administration",
       items: [
         { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
-        { to: "/admin/recruiters", label: "Recruiter Approvals", icon: ShieldCheck, pending: true },
-        { to: "/admin/users", label: "Users", icon: Users, pending: true },
-        { to: "/admin/taxonomy", label: "Skills & Industries", icon: Target, pending: true },
+        { to: "/admin/recruiters", label: "Recruiter Approvals", icon: ShieldCheck },
+        { to: "/admin/users", label: "Users & Jobs", icon: Users },
+        { to: "/admin/taxonomy", label: "Catalog & Audit", icon: Target },
+        { to: "/notifications", label: "Notifications", icon: Bell },
       ],
     },
   ],

@@ -2,12 +2,15 @@ import os
 from dotenv import load_dotenv
 from flask import Flask
 from flask_cors import CORS
+from app.api.admin import admin_bp
+from app.api.applications import applications_bp
 from app.api.ats import ats_bp
 from app.api.auth import auth_bp
 from app.api.career_dev import assessments_bp, learning_bp, skills_bp
 from app.api.health import health_bp
 from app.api.jobs import jobs_bp
 from app.api.profiles import profiles_bp
+from app.api.recruiter import recruiter_bp
 from app.api.resumes import resumes_bp
 from app.config import CONFIG_MAP
 from app.models.db import create_mongo_client, ensure_indexes
@@ -57,5 +60,8 @@ def create_app(config_name=None, db_override=None):
     app.register_blueprint(skills_bp)
     app.register_blueprint(learning_bp)
     app.register_blueprint(assessments_bp)
+    app.register_blueprint(recruiter_bp)
+    app.register_blueprint(applications_bp)
+    app.register_blueprint(admin_bp)
 
     return app

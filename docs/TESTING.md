@@ -103,6 +103,16 @@
   - MongoDB `skillbridge_pilot` catalog initialized (`7` assessment skills including `Java`, `9` career roles including `Java Backend Developer`, `34` verified Learning Hub resources).
   - Multi-role roadmaps (`Java Backend Developer`, `Digital Marketing Specialist`), Java 10-question assessment start, unsupported skill `404` + `suggested_resources`, Insights (`sample_size: 39`), and cross-user isolation (`404` on User A's assessment, empty User B dashboard) all passed.
   - All `3` synthetic hosted test users (`2` API + `1` Playwright) cleaned up from `skillbridge_pilot`.
+
+## 10. Stage 5 Recruiter, Admin & Application Management (30 Dec 2026, Local)
+- **Pytest (`.\.venv\Scripts\python.exe -m pytest backend\tests -v`)**: **39 passed, 0 failed** (`23.66s`), adding 3 Stage 5 tests in `backend/tests/test_stage5_recruiter_admin_apps.py`:
+  - Recruiter pending block (`403`), admin correction request -> recruiter resubmit -> admin approval -> internal job publishing & immediate Job Explorer visibility.
+  - Consent-aware candidate discovery (`visibility: true` only; private seekers excluded), `40/40/10/10` candidate ranking, duplicate application prevention (`409`), external job apply rejection (`400`), cross-recruiter `404` isolation, and interview status notifications.
+  - Admin catalog additions (`/admin/catalog/roles`, `/admin/catalog/questions`) immediately reflected in Stage 4 catalog, user suspension, and audit logs.
+- **Frontend Lint & Production Build**: `npm run lint` (`0` errors, `2` pre-existing context warnings) and `npm run build` (`25.95s`) passed.
+- **Stage 5 3-Role Authenticated Playwright Suite**: Verified Recruiter pending -> Admin approval -> Recruiter job posting & Talent Discovery -> Seeker Applications & Notifications across `390px`, `768px`, and `1440px` in `light` and `dark` themes (`0` horizontal overflow, `0` console/page errors). Cleaned up `3` synthetic test users.
+- **Known Limitations & Stage 7 Pending Items**:
+  - Email notifications (Brevo), Google OAuth, Forgot Password, separate production DB credentials, combined Jooble quota verification, cross-module catalog integration, and final security/load testing remain tracked for Stage 7 before public users.
 - **Known Limitations (Stage 4)**:
   - Adaptive question bank currently covers 6 core multi-industry skills (`Python`, `SQL`, `JavaScript`, `Digital Marketing`, `Financial Modeling`, `Talent Acquisition`); unsupported skills are reported honestly rather than returning unvalidated questions.
   - Company & Industry Insights reflect only active listings stored in SkillBridge and warn when sample sizes are small.

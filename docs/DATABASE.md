@@ -23,3 +23,5 @@ No production in-memory database fallback is permitted.
 | `questions` | `id`, `skill`, `skill_normalized`, `industry`, `difficulty`, `format`, `question`, `options`, `correct_index`, `explanation`, `reviewed`, `active` | Unique `id`; `(skill_normalized, reviewed, active, difficulty)` |
 | `learning_resources` | `id`, `skill`, `skill_normalized`, `industry`, `title`, `provider`, `url`, `resource_type`, `difficulty`, `language`, `access_type`, `verified_at`, `active` | Unique `id`; `(skill_normalized, active, access_type)` |
 | `role_requirements` | `role_key`, `role_name`, `industry`, `required_skills`, `preferred_skills`, `active` | Unique `role_key` |
+| `applications` | `applicant_id`, `job_id`, `recruiter_id`, `resume_id`, `resume_name`, `shared_skills`, `status`, `interview_details`, `status_history`, `submitted_at` | Unique `(applicant_id, job_id)`; `(job_id, status, submitted_at DESC)`; `(applicant_id, submitted_at DESC)` |
+| `notifications` | `recipient_id`, `event_type`, `title`, `message`, `link`, `read`, `dedupe_key`, `created_at` | `(recipient_id, created_at DESC)`; Unique sparse `(recipient_id, dedupe_key)` |

@@ -575,7 +575,23 @@ export default function JobExplorerPage() {
                     </Button>
                   </a>
                 ) : (
-                  <StatusBadge tone="neutral">Internal Apply Coming Soon</StatusBadge>
+                  <Button
+                    size="sm"
+                    onClick={async () => {
+                      try {
+                        await apiRequest("/applications", {
+                          method: "POST",
+                          body: { job_id: selectedJob.id, resume_id: selectedResumeId || "" },
+                        });
+                        setSelectedJob((prev) => ({ ...prev, _applied: true }));
+                      } catch (err) {
+                        setError(err.message || "Could not submit application.");
+                      }
+                    }}
+                    disabled={Boolean(selectedJob._applied)}
+                  >
+                    {selectedJob._applied ? "Application Submitted" : "Apply Now"}
+                  </Button>
                 )}
               </div>
             </div>

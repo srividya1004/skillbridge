@@ -2,6 +2,10 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
+import AdminCatalogPage from "./pages/AdminCatalogPage";
+import AdminRecruitersPage from "./pages/AdminRecruitersPage";
+import AdminUsersJobsPage from "./pages/AdminUsersJobsPage";
+import ApplicationsPage from "./pages/ApplicationsPage";
 import AssessmentsPage from "./pages/AssessmentsPage";
 import AtsCheckerPage from "./pages/AtsCheckerPage";
 import AuthPage from "./pages/AuthPage";
@@ -9,6 +13,10 @@ import InsightsPage from "./pages/InsightsPage";
 import JobExplorerPage from "./pages/JobExplorerPage";
 import LandingPage from "./pages/LandingPage";
 import LearningHubPage from "./pages/LearningHubPage";
+import NotificationsPage from "./pages/NotificationsPage";
+import RecruiterCompanyPage from "./pages/RecruiterCompanyPage";
+import RecruiterJobsPage from "./pages/RecruiterJobsPage";
+import RecruiterTalentPage from "./pages/RecruiterTalentPage";
 import ResumeAnalyzerPage from "./pages/ResumeAnalyzerPage";
 import RoadmapPage from "./pages/RoadmapPage";
 import SkillGapPage from "./pages/SkillGapPage";
@@ -133,6 +141,22 @@ export default function App() {
                 }
               />
               <Route
+                path="/seeker/applications"
+                element={
+                  <ProtectedRoute allowedRoles={["job_seeker"]}>
+                    <ApplicationsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/notifications"
+                element={
+                  <ProtectedRoute allowedRoles={["job_seeker", "recruiter", "admin"]}>
+                    <NotificationsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/seeker/*"
                 element={
                   <ProtectedRoute allowedRoles={["job_seeker"]}>
@@ -151,6 +175,30 @@ export default function App() {
                 }
               />
               <Route
+                path="/recruiter/company"
+                element={
+                  <ProtectedRoute allowedRoles={["recruiter"]}>
+                    <RecruiterCompanyPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/recruiter/jobs"
+                element={
+                  <ProtectedRoute allowedRoles={["recruiter"]}>
+                    <RecruiterJobsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/recruiter/talent"
+                element={
+                  <ProtectedRoute allowedRoles={["recruiter"]}>
+                    <RecruiterTalentPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/recruiter/*"
                 element={
                   <ProtectedRoute allowedRoles={["recruiter"]}>
@@ -165,6 +213,30 @@ export default function App() {
                 element={
                   <ProtectedRoute allowedRoles={["admin"]}>
                     <AdminDashboard />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/recruiters"
+                element={
+                  <ProtectedRoute allowedRoles={["admin"]}>
+                    <AdminRecruitersPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/users"
+                element={
+                  <ProtectedRoute allowedRoles={["admin"]}>
+                    <AdminUsersJobsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/taxonomy"
+                element={
+                  <ProtectedRoute allowedRoles={["admin"]}>
+                    <AdminCatalogPage />
                   </ProtectedRoute>
                 }
               />
