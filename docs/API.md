@@ -17,6 +17,24 @@ Response envelope:
 - `GET /api/v1/auth/google/start`, `GET /api/v1/auth/google/callback` — Returns `503 INTEGRATION_UNCONFIGURED` until Google OAuth env vars are set.
 - `POST /api/v1/auth/forgot-password`, `POST /api/v1/auth/verify` — Returns `503 INTEGRATION_UNCONFIGURED` until Brevo env vars are set.
 
+## Resumes (Stage 2 — `job_seeker` only)
+- `POST /api/v1/resumes` — Multipart upload (`file`, PDF/DOCX `<= 2 MB`, max 3 versions). Validates magic bytes/structure, stores in MongoDB GridFS, runs hybrid extraction, sets active (`201`).
+- `GET /api/v1/resumes` — Lists user's resume versions (`200`).
+- `GET /api/v1/resumes/{id}` — Returns resume metadata and latest analysis (`200` / `404`).
+- `DELETE /api/v1/resumes/{id}` — CSRF required. Deletes GridFS blob, analyses, and reassigns active resume if needed (`200`).
+- `POST /api/v1/resumes/{id}/activate` — CSRF required. Sets selected resume active (`200`).
+- `POST /api/v1/resumes/{id}/analyze` — CSRF required. Re-runs extraction on stored GridFS file (`200`).
+- `GET /api/v1/resumes/{id}/analyses` — Lists analysis history (`200`).
+- `POST /api/v1/resumes/{id}/confirm` — CSRF required. Saves user-reviewed extraction to `confirmed_snapshot` and `job_seeker_profiles` (`200`).
+
+## ATS & Rewriting (Stage 2 — `job_seeker` only)
+- `POST /api/v1/ats/evaluate` — CSRF required. Runs `general` or `job_specific` (pasted JD) weighted evaluation, records `previous_score`/`score_delta` (`201`).
+- `GET /api/v1/ats/history` — Lists ATS evaluation history (`200`).
+- `GET /api/v1/ats/{id}` — Returns single ATS evaluation (`200`).
+- `GET /api/v1/ats/{id}/report` — Downloads `application/pdf` ATS report (`200`).
+- `POST /api/v1/ats/{id}/rewrite-suggestions` — CSRF required. Generates non-fabricating bullet/section rewrite suggestions (`200`).
+- `POST /api/v1/ats/{id}/apply-rewrites` — CSRF required. Applies user-approved bullet edits (`200`).
+
 ## Profiles & RBAC (Stage 1)
 - `GET /api/v1/users/me/profile` — `job_seeker` only (`200`).
 - `PATCH /api/v1/users/me/profile` — `job_seeker` + CSRF (`200`). Updates `career_stage`, `target_roles`, `other_role`, `location`, `work_modes`, `skills`, `availability_date`, `visibility`, `onboarding_completed`.

@@ -27,9 +27,17 @@ export function SeekerDashboard() {
               Manage your career profile, target roles, and discovery privacy preferences.
             </p>
           </div>
-          <Link to="/seeker/onboarding">
-            <Button size="sm">Edit Profile & Goals</Button>
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/seeker/resume">
+              <Button size="sm" variant="secondary">Resume Analyzer</Button>
+            </Link>
+            <Link to="/seeker/ats">
+              <Button size="sm" variant="secondary">ATS Checker</Button>
+            </Link>
+            <Link to="/seeker/onboarding">
+              <Button size="sm">Edit Profile & Goals</Button>
+            </Link>
+          </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">

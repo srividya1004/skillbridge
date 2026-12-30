@@ -48,6 +48,15 @@
   - **Command**: `E2E_BASE_URL=https://skillbridge-kohl-six.vercel.app node tests/e2e/responsive.mjs`
   - **Result**: **16/16 viewport/theme combinations passed (`0` failures, `0` console errors)** across `320`, `390`, `457`, `768`, `1024`, `1366`, `1440`, `1920px` in `light` and `dark` themes.
 
+## 7. Stage 2 Resume Intelligence & ATS Verification (30 Dec 2026)
+- **Pytest (`.\.venv\Scripts\python.exe -m pytest backend\tests -v -s`)**: **17 passed, 0 failed** (`3.21s`).
+  - **Skill Extraction Accuracy (5 manually labelled multi-industry synthetic resumes, 28 canonical skills)**: `TP=28, FP=0, FN=0`, **Precision = 1.000, Recall = 1.000, F1 = 1.000** (clean synthetic text; real-world unlisted skills may yield lower recall).
+  - **Negation, Ambiguity & Varied Formatting**: Verified negated skills (`"No experience with Docker or Kubernetes; not familiar with Java"`) are excluded, `"Java"` is not falsely matched inside `"JavaScript"`, and `"Professional Experience"`, `"Technical Skills & Tools"`, `"Core Competencies"`, and inline `"Skills: ..."` headers parse cleanly.
+  - **Distinct Resume & Cross-Resume Comparability Regression**: Verified weak (`18.08`) vs. strong (`92.22`) vs. fresher-with-projects (`81.56`) vs. keyword-stuffed (`38.39`) vs. digital-marketing (`84.06`) scores, identical repeated evaluations (`delta=0.0`), cross-resume comparability across different `resume_id`s when `mode`/`target_role`/`jd_hash`/`rubric_version` match, and distinct PDF reports per resume.
+  - **Multi-Domain JD Verification**: Software & Digital Marketing resumes scored `> 60` on matching JDs and `< 25` on unrelated JDs.
+- **Authenticated ATS UI Playwright Suite (`node tests/e2e/ats_authenticated.mjs`)**: **6/6 viewport/theme combinations passed** (`390px`, `768px`, `1440px` in `light` and `dark` themes; zero overflow, zero console errors).
+- **Frontend Lint & Build**: `npm run lint` (`0` errors) and `npm run build` (`30.61s`) passed.
+
 ## 6. Mandatory Pending Items Before Real Users
 - Google OAuth live configuration & smoke test (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`).
 - Brevo transactional email live configuration & smoke test (`BREVO_API_KEY`, `BREVO_SENDER_EMAIL`).

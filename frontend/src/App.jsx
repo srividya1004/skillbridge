@@ -2,8 +2,10 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
+import AtsCheckerPage from "./pages/AtsCheckerPage";
 import AuthPage from "./pages/AuthPage";
 import LandingPage from "./pages/LandingPage";
+import ResumeAnalyzerPage from "./pages/ResumeAnalyzerPage";
 import {
   AdminDashboard,
   LegalPage,
@@ -57,6 +59,22 @@ export default function App() {
                 element={
                   <ProtectedRoute allowedRoles={["job_seeker"]}>
                     <SeekerOnboardingPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/seeker/resume"
+                element={
+                  <ProtectedRoute allowedRoles={["job_seeker"]}>
+                    <ResumeAnalyzerPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/seeker/ats"
+                element={
+                  <ProtectedRoute allowedRoles={["job_seeker"]}>
+                    <AtsCheckerPage />
                   </ProtectedRoute>
                 }
               />

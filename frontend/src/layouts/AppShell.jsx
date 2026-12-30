@@ -40,8 +40,8 @@ const NAV_BY_ROLE = {
     {
       group: "Career tools",
       items: [
-        { to: "/seeker/resume", label: "Resume Analyzer", icon: FileText, pending: true },
-        { to: "/seeker/ats", label: "ATS Checker", icon: FileSearch, pending: true },
+        { to: "/seeker/resume", label: "Resume Analyzer", icon: FileText },
+        { to: "/seeker/ats", label: "ATS Checker", icon: FileSearch },
         { to: "/seeker/jobs", label: "Job Explorer", icon: Compass, pending: true },
         { to: "/seeker/gaps", label: "Skill Gap", icon: Target, pending: true },
         { to: "/seeker/insights", label: "Company Insights", icon: BarChart3, pending: true },

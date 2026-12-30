@@ -24,7 +24,7 @@ The milestone list is consolidated from earlier planning discussions; this perce
 
 ## Actual project status
 Implementation: Stage 1 foundation implemented locally (F01/F02 core vertical slice + F21/F22 deployment/security foundation).
-Testing: Backend `pytest` 8/8 passed; frontend `eslint` 0 errors & `vite build` passed; live hosted E2E API/CSRF/RBAC/concurrency tests & Playwright Chromium responsive suite (16/16 viewports 320–1920px, 0 console errors) passed on `https://skillbridge-kohl-six.vercel.app`.
+Testing: Backend `pytest` 17/17 passed (Stage 1 + Stage 2, including F1=1.000, negation/ambiguity, distinct resume scoring & cross-resume comparability); frontend `eslint` 0 errors, `vite build` passed (30.61s), and authenticated ATS Playwright suite passed (6/6 viewports/themes).
 Deployment: Stage 1 public pilot live and verified — Frontend `https://skillbridge-kohl-six.vercel.app` (Vercel Hobby), Backend `https://skillbridge-api-kath.onrender.com` (Render Free), MongoDB Atlas (`skillbridge_pilot`).
 
 ## Daily delivery schedule
@@ -45,8 +45,8 @@ All F01–F22 from PRD start as Not started. For each requirement use status: Re
 | Requirement | Coding | Tests | Hosted |
 |---|---|---|---|
 | F01 auth, F02 onboarding | In progress (Stage 1 email/password, RBAC, onboarding implemented; OAuth/Brevo unconfigured) | Tested locally & hosted (pytest + E2E) | Deployed (`https://skillbridge-kohl-six.vercel.app`) |
-| F03 resume, F04 extraction | Not started | Not run | Not deployed |
-| F05 ATS, F06 rewriting | Not started | Not run | Not deployed |
+| F03 resume, F04 extraction | Implemented locally (PDF/DOCX, GridFS, spaCy PhraseMatcher, review/confirm) | Tested locally (pytest + live GridFS) | Pending deploy |
+| F05 ATS, F06 rewriting | Implemented locally (General & Job-Specific weights, non-fabricating rewrites, PDF report) | Tested locally (pytest + live ATS) | Pending deploy |
 | F07 jobs, F08 ranking | Not started | Not run | Not deployed |
 | F09 gaps/insights, F10 roadmap | Not started | Not run | Not deployed |
 | F11 learning, F12 assessment, F13 progress | Not started | Not run | Not deployed |

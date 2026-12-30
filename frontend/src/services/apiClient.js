@@ -13,9 +13,10 @@ export function setMemoryCsrfToken(token) {
 
 export async function apiRequest(path, options = {}) {
   const method = (options.method || "GET").toUpperCase();
+  const isFormData = options.body instanceof FormData;
   const headers = {
     Accept: "application/json",
-    ...(options.body ? { "Content-Type": "application/json" } : {}),
+    ...(options.body && !isFormData ? { "Content-Type": "application/json" } : {}),
     ...(options.headers || {}),
   };
 
@@ -31,7 +32,7 @@ export async function apiRequest(path, options = {}) {
     method,
     headers,
     credentials: "include",
-    body: options.body ? JSON.stringify(options.body) : undefined,
+    body: options.body ? (isFormData ? options.body : JSON.stringify(options.body)) : undefined,
   });
 
   let payload = null;

@@ -60,3 +60,9 @@ def ensure_indexes(db):
 
     # audit_logs
     db.audit_logs.create_index([("actor_id", ASCENDING), ("created_at", DESCENDING)], name="idx_audit_actor_time")
+
+    # Stage 2: resumes, resume_analyses, ats_evaluations
+    db.resumes.create_index([("owner_id", ASCENDING), ("version", ASCENDING)], unique=True, name="uniq_resume_owner_version")
+    db.resumes.create_index([("owner_id", ASCENDING), ("created_at", DESCENDING)], name="idx_resume_owner_time")
+    db.resume_analyses.create_index([("owner_id", ASCENDING), ("resume_id", ASCENDING)], name="idx_analysis_owner_resume")
+    db.ats_evaluations.create_index([("owner_id", ASCENDING), ("created_at", DESCENDING)], name="idx_ats_owner_time")
