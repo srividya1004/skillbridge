@@ -43,16 +43,16 @@ const NAV_BY_ROLE = {
         { to: "/seeker/resume", label: "Resume Analyzer", icon: FileText },
         { to: "/seeker/ats", label: "ATS Checker", icon: FileSearch },
         { to: "/seeker/jobs", label: "Job Explorer", icon: Compass },
-        { to: "/seeker/gaps", label: "Skill Gap", icon: Target, pending: true },
-        { to: "/seeker/insights", label: "Company Insights", icon: BarChart3, pending: true },
+        { to: "/seeker/gaps", label: "Skill Gap", icon: Target },
+        { to: "/seeker/insights", label: "Company Insights", icon: BarChart3 },
       ],
     },
     {
       group: "Learning & growth",
       items: [
-        { to: "/seeker/roadmap", label: "Roadmap", icon: Map, pending: true },
-        { to: "/seeker/learning", label: "Learning Hub", icon: BookOpen, pending: true },
-        { to: "/seeker/assessments", label: "Assessments", icon: Award, pending: true },
+        { to: "/seeker/roadmap", label: "Roadmap", icon: Map },
+        { to: "/seeker/learning", label: "Learning Hub", icon: BookOpen },
+        { to: "/seeker/assessments", label: "Assessments", icon: Award },
       ],
     },
     {

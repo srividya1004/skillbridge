@@ -28,7 +28,7 @@ const ROLE_HIGHLIGHTS = {
     points: [
       "Private by default—opt in to recruiter discovery only when ready",
       "Tailored onboarding for students, freshers, and experienced professionals",
-      "Resume analysis, ATS checks, and learning roadmaps coming soon",
+      "Resume analysis, ATS checks, job matching, and personalized learning roadmaps included",
     ],
     icon: Compass,
   },

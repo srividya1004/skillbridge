@@ -11,6 +11,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import AtsGauge from "../components/AtsGauge";
+import BackButton from "../components/BackButton";
 import Button from "../components/Button";
 import Card from "../components/Card";
 import FormField, { inputClassName } from "../components/FormField";
@@ -154,6 +155,7 @@ export default function AtsCheckerPage() {
   return (
     <AppShell>
       <div className="space-y-6">
+        <BackButton fallbackTo="/seeker" label="Back to Dashboard" />
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-[var(--sb-text)]">ATS Checker & Rewriter</h1>

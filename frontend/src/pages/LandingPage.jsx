@@ -10,8 +10,8 @@ const FEATURE_SECTIONS = [
   {
     id: "ats",
     title: "Explainable ATS & Resume Analysis",
-    badge: "Coming soon",
-    tone: "neutral",
+    badge: "Available now",
+    tone: "success",
     image: "/illustrations/feature-ats.webp",
     alt: "3D isometric illustration of a resume document being scanned by a luminous beam with magnifying lens and checkmark badges",
     description:
@@ -24,8 +24,8 @@ const FEATURE_SECTIONS = [
   {
     id: "skillgap",
     title: "Skill Gap Analysis",
-    badge: "Coming soon",
-    tone: "neutral",
+    badge: "Available now",
+    tone: "success",
     image: "/illustrations/feature-skillgap.webp",
     alt: "3D isometric illustration of interlocking hexagonal skill blocks with a glowing lime-cyan block snapping into place",
     description:
@@ -38,8 +38,8 @@ const FEATURE_SECTIONS = [
   {
     id: "roadmap",
     title: "Structured Career Roadmaps",
-    badge: "Coming soon",
-    tone: "neutral",
+    badge: "Available now",
+    tone: "success",
     image: "/illustrations/feature-roadmap.webp",
     alt: "3D isometric ascending stepped pathway with glowing milestone beacons and summit flag",
     description:

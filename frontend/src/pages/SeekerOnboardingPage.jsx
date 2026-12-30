@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { CheckCircle2, FileUp, Lock, Shield } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { CheckCircle2, FileText, FileUp, Lock, Shield } from "lucide-react";
+import BackButton from "../components/BackButton";
 import Button from "../components/Button";
 import Card from "../components/Card";
 import DatePicker from "../components/DatePicker";
@@ -34,24 +35,30 @@ export default function SeekerOnboardingPage() {
   const [skillsText, setSkillsText] = useState("");
   const [availabilityDate, setAvailabilityDate] = useState("");
   const [visibility, setVisibility] = useState(false);
+  const [resumes, setResumes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
-    apiRequest("/users/me/profile")
-      .then((prof) => {
-        if (prof.career_stage) setCareerStage(prof.career_stage);
-        setTargetRoles(prof.target_roles || []);
-        setOtherRole(prof.other_role || "");
-        setLocation(prof.location || "");
-        setWorkModes(prof.work_modes?.length ? prof.work_modes : ["remote"]);
-        setSkillsText((prof.skills || []).join(", "));
-        setAvailabilityDate(prof.availability_date || "");
-        setVisibility(Boolean(prof.visibility));
+    Promise.all([
+      apiRequest("/users/me/profile").catch(() => null),
+      apiRequest("/resumes").catch(() => ({ items: [] })),
+    ])
+      .then(([prof, resData]) => {
+        if (prof) {
+          if (prof.career_stage) setCareerStage(prof.career_stage);
+          setTargetRoles(prof.target_roles || []);
+          setOtherRole(prof.other_role || "");
+          setLocation(prof.location || "");
+          setWorkModes(prof.work_modes?.length ? prof.work_modes : ["remote"]);
+          setSkillsText((prof.skills || []).join(", "));
+          setAvailabilityDate(prof.availability_date || "");
+          setVisibility(Boolean(prof.visibility));
+        }
+        setResumes(resData?.items || []);
       })
-      .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 
@@ -98,6 +105,7 @@ export default function SeekerOnboardingPage() {
     <AppShell>
       <div className="mx-auto max-w-3xl space-y-6">
         <div>
+          <BackButton fallbackTo="/seeker" label="Back to Dashboard" />
           <h1 className="text-2xl font-bold text-[var(--sb-text)]">Career Profile & Onboarding</h1>
           <p className="mt-1 text-sm text-[var(--sb-text-muted)]">
             Set your career stage, target roles, preferences, and privacy settings.
@@ -224,8 +232,8 @@ export default function SeekerOnboardingPage() {
 
               <FormField
                 id="skills"
-                label="Manual skills (comma-separated)"
-                hint="Resume upload & automated extraction are coming soon."
+                label="Confirmed skills (comma-separated)"
+                hint="Add skills manually or confirm extracted skills in Resume Analyzer."
               >
                 <input
                   id="skills"
@@ -238,18 +246,38 @@ export default function SeekerOnboardingPage() {
               </FormField>
             </Card>
 
-            {/* Optional Resume Placeholder */}
-            <Card className="flex items-start justify-between gap-4">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <FileUp className="h-4 w-4 text-[var(--sb-blue)]" />
+            {/* Actual Resume Status & Link to Resume Analyzer */}
+            <Card className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  {resumes.length > 0 ? (
+                    <FileText className="h-4 w-4 text-[var(--sb-green)]" />
+                  ) : (
+                    <FileUp className="h-4 w-4 text-[var(--sb-blue)]" />
+                  )}
                   <h2 className="text-sm font-bold text-[var(--sb-text)]">Resume Upload (Optional)</h2>
-                  <StatusBadge tone="neutral">Coming soon</StatusBadge>
+                  <StatusBadge tone={resumes.length > 0 ? "success" : "neutral"}>
+                    {resumes.length > 0 ? `${resumes.length} Uploaded` : "Not uploaded"}
+                  </StatusBadge>
                 </div>
-                <p className="text-xs text-[var(--sb-text-muted)]">
-                  PDF/DOCX parsing and automated skill extraction are not yet enabled. You can save your manual profile now.
-                </p>
+                {(() => {
+                  const active = resumes.find((r) => r.is_active) || resumes[0];
+                  return active ? (
+                    <p className="text-xs text-[var(--sb-text-muted)] truncate">
+                      Active resume: <strong className="text-[var(--sb-text)]">{active.original_name}</strong> (v{active.version} · {active.parse_status})
+                    </p>
+                  ) : (
+                    <p className="text-xs text-[var(--sb-text-muted)]">
+                      Upload an English PDF or DOCX in Resume Analyzer to extract skills automatically, or continue with manual skills above.
+                    </p>
+                  );
+                })()}
               </div>
+              <Link to="/seeker/resume" className="shrink-0">
+                <Button type="button" size="sm" variant="secondary">
+                  {resumes.length > 0 ? "Manage Resumes" : "Upload Resume"}
+                </Button>
+              </Link>
             </Card>
 
             {/* Privacy Opt-in */}

@@ -2,11 +2,16 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
+import AssessmentsPage from "./pages/AssessmentsPage";
 import AtsCheckerPage from "./pages/AtsCheckerPage";
 import AuthPage from "./pages/AuthPage";
+import InsightsPage from "./pages/InsightsPage";
 import JobExplorerPage from "./pages/JobExplorerPage";
 import LandingPage from "./pages/LandingPage";
+import LearningHubPage from "./pages/LearningHubPage";
 import ResumeAnalyzerPage from "./pages/ResumeAnalyzerPage";
+import RoadmapPage from "./pages/RoadmapPage";
+import SkillGapPage from "./pages/SkillGapPage";
 import {
   AdminDashboard,
   LegalPage,
@@ -84,6 +89,46 @@ export default function App() {
                 element={
                   <ProtectedRoute allowedRoles={["job_seeker"]}>
                     <JobExplorerPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/seeker/gaps"
+                element={
+                  <ProtectedRoute allowedRoles={["job_seeker"]}>
+                    <SkillGapPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/seeker/insights"
+                element={
+                  <ProtectedRoute allowedRoles={["job_seeker"]}>
+                    <InsightsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/seeker/roadmap"
+                element={
+                  <ProtectedRoute allowedRoles={["job_seeker"]}>
+                    <RoadmapPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/seeker/learning"
+                element={
+                  <ProtectedRoute allowedRoles={["job_seeker"]}>
+                    <LearningHubPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/seeker/assessments"
+                element={
+                  <ProtectedRoute allowedRoles={["job_seeker"]}>
+                    <AssessmentsPage />
                   </ProtectedRoute>
                 }
               />

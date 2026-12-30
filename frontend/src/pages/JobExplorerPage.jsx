@@ -13,6 +13,7 @@ import {
   MapPin,
   Search,
 } from "lucide-react";
+import BackButton from "../components/BackButton";
 import Button from "../components/Button";
 import Card from "../components/Card";
 import { inputClassName } from "../components/FormField";
@@ -305,6 +306,7 @@ export default function JobExplorerPage() {
   return (
     <AppShell>
       <div className="space-y-6">
+        <BackButton fallbackTo="/seeker" label="Back to Dashboard" />
         {/* Header with 3D illustration */}
         <Card glass className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <div className="space-y-1">
@@ -553,9 +555,18 @@ export default function JobExplorerPage() {
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--sb-border)] pt-3">
-                <Button size="sm" variant="secondary" onClick={() => openInAts(selectedJob)}>
-                  <FileSearch className="h-4 w-4" /> Check ATS Fit
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button size="sm" variant="secondary" onClick={() => openInAts(selectedJob)}>
+                    <FileSearch className="h-4 w-4" /> Check ATS Fit
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => navigate(`/seeker/gaps?job_id=${encodeURIComponent(selectedJob.id)}`)}
+                  >
+                    Check Skill Gap
+                  </Button>
+                </div>
 
                 {selectedJob.source !== "internal" && selectedJob.source_url ? (
                   <a href={selectedJob.source_url} target="_blank" rel="noopener noreferrer">

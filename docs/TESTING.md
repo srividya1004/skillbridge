@@ -90,6 +90,18 @@
   - `ROLE_SYNONYMS` covers major domains (`digital marketing`, `human resources`, `software engineer`, `python developer`, `finance`); niche or multi-word custom queries fall back to all-token matching.
   - Combined local + pilot environments share the `100/day` Jooble free-tier API quota.
 
+## 9. Stage 4 Career Development Intelligence (30 Dec 2026, Local)
+- **Pytest (`.\.venv\Scripts\python.exe -m pytest backend\tests -v`)**: **36 passed, 0 failed** (`19.56s`), including 11 Stage 4 tests in `backend/tests/test_stage4_career_dev.py`:
+  - **Database-Driven Scalability**: Verified inserting a brand-new skill (`Docker Compose`) into `db.questions` and a new role (`Cloud DevOps Specialist`) into `db.role_requirements` immediately works in `/skills/catalog`, `/assessments/start`, and `/skills/gaps` without code changes.
+  - **Java & Multi-Industry Coverage**: Expanded MongoDB-backed question bank to **126 validated questions across 7 skills** (18 each for `Python`, `Java`, `SQL`, `JavaScript`, `Digital Marketing`, `Financial Modeling`, `Talent Acquisition`) and **34 HTTP-200-verified Learning Hub resources** (`2026-12-30`) across English, Hindi, and Kannada.
+  - **Seeker Dashboard Synchronization & Isolation**: Verified `GET /api/v1/users/me/dashboard` reflects real gaps, roadmaps, ATS scores, recommendations, and assessments with full cross-user isolation.
+  - Multi-industry skill gaps without a resume, partial external job snippet limitation (`readiness_score: None`), multi-role Skill Tree Roadmaps, consecutive assessment unseen-question prioritization (`revision_mode`), and Learning Hub filters/link reporting.
+- **Frontend Lint & Production Build**: `npm run lint` (`0` errors, `2` pre-existing context warnings) and `npm run build` (`25.94s`) passed.
+- **Stage 4 + Dashboard Authenticated Playwright Suite**: Verified `/seeker` Dashboard + `/seeker/gaps`, `/seeker/roadmap`, `/seeker/learning`, `/seeker/assessments`, `/seeker/insights` across `390px`, `768px`, and `1440px` in `light` and `dark` themes (`0` horizontal overflow, `0` console/page errors). All synthetic test users cleaned up.
+- **Known Limitations (Stage 4)**:
+  - Adaptive question bank currently covers 6 core multi-industry skills (`Python`, `SQL`, `JavaScript`, `Digital Marketing`, `Financial Modeling`, `Talent Acquisition`); unsupported skills are reported honestly rather than returning unvalidated questions.
+  - Company & Industry Insights reflect only active listings stored in SkillBridge and warn when sample sizes are small.
+
 ## 6. Mandatory Pending Items Before Real Users
 - Google OAuth live configuration & smoke test (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`).
 - Brevo transactional email live configuration & smoke test (`BREVO_API_KEY`, `BREVO_SENDER_EMAIL`).

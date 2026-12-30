@@ -47,3 +47,18 @@ Response envelope:
 - `PATCH /api/v1/users/me/privacy` — `job_seeker` + CSRF (`200`). Toggles `visibility` (defaults to `false`).
 - `GET /api/v1/recruiter/company` — `recruiter` only (`200`). Returns company details and `verification_status`.
 - `GET /api/v1/recruiter/jobs` — Approved `recruiter` only (`403 RECRUITER_NOT_APPROVED` while `pending`).
+
+## Career Development Intelligence (Stage 4 — `job_seeker` unless noted)
+- `GET /api/v1/skills/catalog` — Authenticated (`200`). Returns supported target roles, industries, skills, and assessment-supported skills.
+- `POST /api/v1/skills/gaps` — `job_seeker` + CSRF (`201`). Analyzes gaps against `target_role` or `job_id` using confirmed profile/resume skills + assessment evidence.
+- `GET /api/v1/skills/gaps/history` — `job_seeker` (`200`). Returns owner-scoped gap reports.
+- `GET /api/v1/skills/insights` — Authenticated (`200`). Computes observed skill demand, qualifications, work modes, sample size, and limitations from active `jobs`.
+- `POST /api/v1/roadmaps` — `job_seeker` + CSRF (`201`). Upserts a distinct prerequisite-ordered roadmap per `target_role` while preserving completed `learning_progress`.
+- `GET /api/v1/roadmaps`, `DELETE /api/v1/roadmaps/{id}` — `job_seeker` (`200`). Returns all saved multi-role roadmaps, `suggested_roles` based on profile/resume, and allows deleting a saved roadmap.
+- `GET /api/v1/learning/resources` — `job_seeker` (`200`). Returns 28 HTTP-200-verified resources with `skill`, `language` (`English`, `Hindi`, `Kannada`), `resource_type`, `difficulty`, `access_type` (`free`, `free_audit_paid_cert`, `free_preview`, `paid`), and `recommended=1` filters.
+- `POST /api/v1/learning/resources/{id}/report` — `job_seeker` + CSRF (`200`). Flags a broken or outdated resource link for verification.
+- `GET /api/v1/learning/progress`, `PATCH /api/v1/learning/progress/{item_key}` — `job_seeker` + CSRF (`200`). Persists explicit user study progress.
+- `POST /api/v1/assessments/start` — `job_seeker` + CSRF (`201`). Starts adaptive skill assessment (`medium` start, no answer key leaked); returns `404 ASSESSMENT_UNAVAILABLE` for unsupported skills.
+- `POST /api/v1/assessments/{id}/answer` — `job_seeker` + CSRF (`200`). Server-side grading, adapts difficulty, returns feedback & next question or final score.
+- `GET /api/v1/assessments/{id}/result`, `GET /api/v1/assessments/history` — `job_seeker` (`200`). Owner-scoped results and skill-level assessment evidence.
+- `GET /api/v1/users/me/dashboard` — `job_seeker` (`200`). Returns real aggregated ATS scores/trend, career readiness, top 3 recommended jobs, saved jobs count, active roadmap progress, learning progress, assessments summary, and recent activity.

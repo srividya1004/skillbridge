@@ -111,4 +111,9 @@ No paid account upgrade, credits that auto-convert to billed use, paid domain, S
 - Playwright: all three roles, onboarding, both themes, hamburger/mobile, date picker keyboard, resume-to-job-to-apply, recruiter approval and status, admin CRUD, AI chat; test real backend in hosted pilot. Use synthetic profiles.
 - Security: CSRF, cross-user ID substitution, pending/suspended recruiter, no admin creation, session revocation, malicious input and file size, no secret leakage, rate limits, confirmation replay.
 - Locust: mixed synthetic traffic and background work; measured warm p95, failures, RAM; document tested capacity and cold starts.
-- CI: frontend lint/test/build and backend tests; pin dependencies/lock; record Git commit, public URL, API health, deployment status, actual test output and blockers. No green status unless evidenced. No paid resource enablement. 
+- CI: frontend lint/test/build and backend tests; pin dependencies/lock; record Git commit, public URL, API health, deployment status, actual test output and blockers. No green status unless evidenced. No paid resource enablement.
+
+## 10. Permanent Scalability & Extensibility Standards
+- **Database-Driven Catalogs (No Hardcoded Business Locks)**: Skills, industries, role requirements (`role_requirements`), learning resources (`learning_resources`), and assessment questions (`questions`) are stored in MongoDB and indexed for concurrent queries. New items added to MongoDB take effect immediately across all modules without application code edits; startup seeding uses `$setOnInsert` so admin/DB additions are preserved.
+- **Honest Coverage & Real Computation**: Never invent answers, ratings, durations, statistics, or universal coverage. When validated questions or job requirements are unavailable, report the limitation honestly and surface relevant Learning Hub resources.
+- **Concurrency & ₹0 Constraints**: Use bounded MongoDB connection pools, compound indexes, pagination, caching, and rate limiting across Recruiter, Admin, and AI Assistant modules. 

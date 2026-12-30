@@ -74,3 +74,20 @@ def ensure_indexes(db):
     db.provider_quotas.create_index([("provider", ASCENDING), ("day", ASCENDING), ("key_fingerprint", ASCENDING)], unique=True, name="uniq_provider_day_key")
     db.provider_cache.create_index([("cache_key", ASCENDING)], unique=True, name="uniq_provider_cache_key")
     db.provider_cache.create_index([("expires_at", ASCENDING)], expireAfterSeconds=0, name="ttl_provider_cache_expires")
+
+    # Stage 4: skill_gap_reports, roadmaps, learning_progress, assessment_attempts + expandable DB catalogs
+    db.skill_gap_reports.create_index([("owner_id", ASCENDING), ("created_at", DESCENDING)], name="idx_gap_owner_time")
+    db.roadmaps.create_index([("owner_id", ASCENDING), ("created_at", DESCENDING)], name="idx_roadmap_owner_time")
+    db.learning_progress.create_index([("owner_id", ASCENDING), ("item_key", ASCENDING)], unique=True, name="uniq_progress_owner_item")
+    db.assessment_attempts.create_index([("owner_id", ASCENDING), ("created_at", DESCENDING)], name="idx_assess_owner_time")
+    db.assessment_attempts.create_index([("owner_id", ASCENDING), ("skill", ASCENDING)], name="idx_assess_owner_skill")
+
+    db.questions.create_index([("id", ASCENDING)], unique=True, name="uniq_question_id")
+    db.questions.create_index([("skill_normalized", ASCENDING), ("reviewed", ASCENDING), ("active", ASCENDING), ("difficulty", ASCENDING)], name="idx_question_lookup")
+    db.learning_resources.create_index([("id", ASCENDING)], unique=True, name="uniq_resource_id")
+    db.learning_resources.create_index([("skill_normalized", ASCENDING), ("active", ASCENDING), ("access_type", ASCENDING)], name="idx_resource_lookup")
+    db.role_requirements.create_index([("role_key", ASCENDING)], unique=True, name="uniq_role_req_key")
+
+    from app.intelligence.career_dev import ensure_career_dev_catalog
+
+    ensure_career_dev_catalog(db)

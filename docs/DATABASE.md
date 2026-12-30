@@ -16,3 +16,10 @@ No production in-memory database fallback is permitted.
 | `saved_jobs` | `user_id`, `job_id`, `saved_at` | Unique `(user_id, job_id)` |
 | `provider_quotas` | `provider`, `day` (UTC `YYYY-MM-DD`), `key_fingerprint`, `count`, `updated_at` | Unique `(provider, day, key_fingerprint)` |
 | `provider_cache` | `cache_key`, `items`, `expires_at` | Unique `cache_key`; TTL on `expires_at` |
+| `skill_gap_reports` | `owner_id`, `target_role`, `job_id`, `resume_id`, `report`, `created_at` | `(owner_id, created_at DESC)` |
+| `roadmaps` | `owner_id`, `target_role`, `industry`, `readiness_score`, `milestones`, `created_at` | `(owner_id, created_at DESC)` |
+| `learning_progress` | `owner_id`, `item_key` (`skill:*` \| `resource:*`), `status`, `updated_at` | Unique `(owner_id, item_key)` |
+| `assessment_attempts` | `owner_id`, `skill`, `status`, `total_questions`, `current_difficulty`, `asked_ids`, `responses`, `score_pct`, `proficiency_label`, `created_at`, `completed_at` | `(owner_id, created_at DESC)`; `(owner_id, skill)` |
+| `questions` | `id`, `skill`, `skill_normalized`, `industry`, `difficulty`, `format`, `question`, `options`, `correct_index`, `explanation`, `reviewed`, `active` | Unique `id`; `(skill_normalized, reviewed, active, difficulty)` |
+| `learning_resources` | `id`, `skill`, `skill_normalized`, `industry`, `title`, `provider`, `url`, `resource_type`, `difficulty`, `language`, `access_type`, `verified_at`, `active` | Unique `id`; `(skill_normalized, active, access_type)` |
+| `role_requirements` | `role_key`, `role_name`, `industry`, `required_skills`, `preferred_skills`, `active` | Unique `role_key` |
