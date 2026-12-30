@@ -180,6 +180,11 @@
   - Gemini free-tier privacy & eligibility fail-closed gates (`eligibility_unverified_fallback` when 18+/region is unknown, `region_restricted_fallback` on EEA/UK/CH, `pii_fail_closed` on emails/Aadhaar/confidential markers, zero external HTTP calls).
 - **Learning Resource Link Verification (`verify_learning_links.py`, 34 active resources)**: `33/34` returned HTTP `200`/`3xx` with matching documentation/course titles; `1/34` (`res-finmod-cfi`, `https://corporatefinanceinstitute.com/resources/financial-modeling/`) returned HTTP `403` (automated bot protection).
 - **Manual Milestones Recorded (30 Dec 2026)**: Production admin login (`skillbridge_pilot`), Google OAuth public publishing, and Google Search Console ownership verification (`5b0a398`) completed manually; Google OAuth branding approval remains pending.
+- **Hosted Stage 7 Phase C Deployment Verification (`https://skillbridge-kohl-six.vercel.app`, commit `8dc95f8`)**:
+  - `GET /api/v1/health/ready`: `200 connected`.
+  - Google Search Console meta tag (`VdU9mQ1fQZ4oMZpblguoZMv4VYQz6Ja4N2J5cCno9M4`) preserved on `/`.
+  - `/privacy` and `/terms` (`200`, `0` overflow, `0` console/page errors) accurately reflect `local_sie` mode and temporary external Gemini disablement.
+  - Auth, public `admin` block (`403`), cross-role isolation (`403`), AI Assistant (`provider_mode: "local_sie"` with zero outbound Gemini calls), notification preferences/outbox (`200`), and cron secret protection (`401`) passed; `2` synthetic users cleaned up from `skillbridge_pilot`.
 - **Bounded Local Concurrency & Memory (`stage7c_perf_concurrency.py`)**:
   - `6` concurrent multi-role sessions (`job_seeker` + `recruiter`) against local Flask (`127.0.0.1:5000`) + Atlas `skillbridge_dev`: completed in `1.41s`, `p50=1069ms`, `max=1397ms`, `0` failures, `dry_run` cron dispatch `200`, Flask RSS memory `42.8 MB` (within Render Free `512 MB` limit).
 - **Database Catalog & Link Audit (`skillbridge_dev`)**: `7` reviewed multi-industry assessment skills (`digital marketing`, `financial modeling`, `java`, `javascript`, `python`, `sql`, `talent acquisition`) and `34` active learning resources with `0` non-HTTPS URLs.
