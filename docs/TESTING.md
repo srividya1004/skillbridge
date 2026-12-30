@@ -159,7 +159,18 @@
 ## 13. Stage 7 Phase B: Personalized Job Alerts, Email Outbox & Preferences (30 Dec 2026, Local)
 - **Pytest (`.\.venv\Scripts\python.exe -m pytest backend\tests -v`)**: **47 passed, 0 failed** (`28.33s`), including 2 Stage 7 Phase B suites in `backend/tests/test_stage7b_notifications_alerts.py`:
   - Personalized job alerts (`rank_jobs_for_candidate`) with genuine `/seeker/jobs` links, same-day duplicate prevention (`email_outbox` unique `dedupe_key`), 1-click unsubscribe (`unsubscribe?token=...`), `X-Cron-Secret` protection (`401`/`200`), and Brevo quota priority reservation (`BREVO_RESERVED_AUTH_QUOTA` keeping essential auth/password-reset emails working even when alert quota is exhausted).
-  - Transient Brevo `502` retry backoff (`attempts` increment, `next_retry_at`, `last_error: BREVO_HTTP_502`).
+  - **Transient Brevo `502` retry backoff (`attempts` increment, `next_retry_at`, `last_error: BREVO_HTTP_502`).**
+- **Hosted Stage 7 Phase B Pilot Verification (`https://skillbridge-kohl-six.vercel.app`, commit `1a2837d`)**:
+  - `GET /api/v1/health/ready`: `200 connected` (Brevo + Google OAuth configured).
+  - `POST /api/v1/notifications/cron/dispatch` without/with invalid `X-Cron-Secret`: `401 Unauthorized` (protects cron endpoint).
+  - Notification preferences (`GET`/`PATCH /api/v1/notifications/preferences`) persisted in `skillbridge_pilot` MongoDB.
+  - Disabled `job_alerts_email` prevented email dispatch (`email_outbox` recorded `status: "unsubscribed"`, `last_error: "disabled_by_user_preference"`, `attempts: 0`, `sent_at: null`).
+  - Duplicate prevention verified (`outbox` count stayed `1` across repeated `POST /api/v1/notifications/job-alerts/run` calls).
+  - `GET /api/v1/notifications/unsubscribe?token=invalid-token-xyz`: `302` redirect with `unsubscribed=0`.
+  - Role isolation: Recruiter `POST /api/v1/notifications/job-alerts/run` -> `403`, Seeker `GET /api/v1/admin/overview` -> `403`.
+  - Hosted Playwright UI (`/notifications`): `390px`, `768px`, `1440px` across `light` & `dark` themes -> `0` horizontal overflow, `0` console/page errors.
+  - Cleaned up all synthetic hosted test records (`3` synthetic users) from `skillbridge_pilot`.
+  - Note: GitHub CLI (`gh`) is not installed locally, so `workflow_dispatch` on `.github/workflows/job-alerts-cron.yml` (`30 3 * * *` UTC) can be triggered from the GitHub Actions tab for a live cron dispatch check without emailing real users. Provider acceptance (`201 Created` from Brevo API) is distinct from confirmed human inbox delivery.
 - **UI Refinements Deployed (`cf6e171`)**: Official multicolored Google `G` logo + centered `OR` divider on `AuthPage.jsx`, and WCAG AA `.sb-alert-*` / `StatusBadge` contrast across Job Seeker, Recruiter, and Admin pages.
 - **Known Limitations (Stage 4)**:
   - Adaptive question bank currently covers 6 core multi-industry skills (`Python`, `SQL`, `JavaScript`, `Digital Marketing`, `Financial Modeling`, `Talent Acquisition`); unsupported skills are reported honestly rather than returning unvalidated questions.
