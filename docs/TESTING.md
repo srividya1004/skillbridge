@@ -149,6 +149,12 @@
   - Live Brevo `POST /v3/smtp/email` (`201 Created`, `messageId` returned) using the verified SkillBridge sender (note: scoped transactional key returns `403` on `/v3/account` & `/v3/senders` as expected).
   - End-to-end password recovery: `forgot-password` (`200`), expired token (`400`), valid token reset (`200`), token reuse (`400`), session revocation (`401`), old password rejected (`401`), new password login (`200`), and synthetic user cleanup.
 - **Frontend Lint, Build & Playwright (`stage7a_ui.mjs`)**: `npm run lint` (`0` errors), `npm run build` (`39.81s`), and Playwright verified `Continue with Google` enabled, `Forgot password?` link, `/forgot-password`, and `/reset-password` across `390px`/`768px`/`1440px` in `light` & `dark` themes (`0` errors).
+- **Hosted Stage 7 Phase A Pilot Verification (`https://skillbridge-kohl-six.vercel.app`, commit `7cf5876`)**:
+  - `GET /api/v1/health/ready`: `200 connected`.
+  - `GET /api/v1/auth/providers`: `google_oauth.configured=True`, `email_brevo.configured=True`.
+  - `GET /api/v1/auth/google/start`: `403` for `role=admin`; valid OIDC URL with `https://skillbridge-kohl-six.vercel.app` `redirect_uri` and `S256` PKCE for `job_seeker` (end-to-end live Google browser consent on production remains for manual check).
+  - Hosted `forgot-password` (`200`), `reset-password` (`200`), replay (`400`), session revocation (`401`), and new password login (`200`) passed; `1` synthetic hosted user cleaned up.
+  - Hosted Playwright UI (`hosted_stage7a_ui.mjs`): `Continue with Google` enabled, `/forgot-password`, `/reset-password` across `390px`/`768px`/`1440px` in `light` & `dark` themes passed (`0` errors).
 - **Known Limitations (Stage 4)**:
   - Adaptive question bank currently covers 6 core multi-industry skills (`Python`, `SQL`, `JavaScript`, `Digital Marketing`, `Financial Modeling`, `Talent Acquisition`); unsupported skills are reported honestly rather than returning unvalidated questions.
   - Company & Industry Insights reflect only active listings stored in SkillBridge and warn when sample sizes are small.

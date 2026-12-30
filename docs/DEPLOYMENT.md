@@ -18,11 +18,11 @@
 - **Stage 2 Hosted Latency (Render Free 512 MB, warm)**: `upload+parse = 4923 ms`, `general ATS = 2205 ms`, `job-specific ATS = 1928 ms`, `PDF report = 976 ms`. Check Render dashboard metrics tab directly for live container RSS memory.
 
 ## Mandatory Pending Items Before Real Users (Stage 7)
-1. **Google OAuth**: Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI` on Render.
-2. **Brevo Transactional Email**: Configure `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, and `BREVO_SENDER_NAME` on Render for verification and password recovery.
+1. **Google OAuth**: Configured & verified on local and Render (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` with `https://skillbridge-kohl-six.vercel.app/api/v1/auth/google/callback`; live browser Google consent flow ready for manual check).
+2. **Brevo Transactional Email**: Configured & verified on local (`201 Created` via `/v3/smtp/email`) and Render (`configured: true`, `280/day` cap; note: Brevo API v3 does not expose a per-request link-tracking disable flag).
 3. **Separate Pilot DB Credentials**: Local `.env` uses `skillbridge_dev` and Render uses `skillbridge_pilot`; provision a separate least-privilege MongoDB Atlas database user/credential for the hosted pilot before accepting real user data.
 4. **One-Time Production Admin Provisioning**: Never copy local `skillbridge_dev` admin credentials into production. Provision a dedicated production administrator in `skillbridge_pilot` once via Render Shell (`python -m app.utils.bootstrap_admin` with unique production `ADMIN_BOOTSTRAP_EMAIL` and `ADMIN_BOOTSTRAP_PASSWORD`).
-5. **Gemini 3.5 Flash-Lite on Render (Optional Free Tier)**: Add `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `GEMINI_DAILY_LIMIT=250`, and `GEMINI_RPM_LIMIT=12` in Render Environment Variables to enable Gemini hybrid semantic routing in production (without it, Render automatically falls back to `local_sie`). Keep `GEMINI_API_KEY` secret and never enable paid billing.
+5. **Gemini 3.5 Flash-Lite on Render (Free Tier)**: Configured & verified on Render (`gemini:gemini-3.5-flash-lite` with `250/day`, `12-RPM` cap, and `local_sie` fallback).
 
 ## Required Manual Setup (User Action)
 1. **MongoDB Atlas**: Create free M0 cluster, create DB user, allow network access (`0.0.0.0/0` for Render dynamic IPs), copy `MONGODB_URI` into `.env` (local) and Render Environment Variables.
