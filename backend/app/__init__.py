@@ -4,6 +4,7 @@ from flask import Flask
 from flask_cors import CORS
 from app.api.admin import admin_bp
 from app.api.applications import applications_bp
+from app.api.assistant import assistant_bp
 from app.api.ats import ats_bp
 from app.api.auth import auth_bp
 from app.api.career_dev import assessments_bp, learning_bp, skills_bp
@@ -63,5 +64,6 @@ def create_app(config_name=None, db_override=None):
     app.register_blueprint(recruiter_bp)
     app.register_blueprint(applications_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(assistant_bp)
 
     return app

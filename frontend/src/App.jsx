@@ -6,6 +6,7 @@ import AdminCatalogPage from "./pages/AdminCatalogPage";
 import AdminRecruitersPage from "./pages/AdminRecruitersPage";
 import AdminUsersJobsPage from "./pages/AdminUsersJobsPage";
 import ApplicationsPage from "./pages/ApplicationsPage";
+import AssistantPage from "./pages/AssistantPage";
 import AssessmentsPage from "./pages/AssessmentsPage";
 import AtsCheckerPage from "./pages/AtsCheckerPage";
 import AuthPage from "./pages/AuthPage";
@@ -149,6 +150,14 @@ export default function App() {
                 }
               />
               <Route
+                path="/seeker/assistant"
+                element={
+                  <ProtectedRoute allowedRoles={["job_seeker"]}>
+                    <AssistantPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/notifications"
                 element={
                   <ProtectedRoute allowedRoles={["job_seeker", "recruiter", "admin"]}>
@@ -199,6 +208,14 @@ export default function App() {
                 }
               />
               <Route
+                path="/recruiter/assistant"
+                element={
+                  <ProtectedRoute allowedRoles={["recruiter"]}>
+                    <AssistantPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/recruiter/*"
                 element={
                   <ProtectedRoute allowedRoles={["recruiter"]}>
@@ -237,6 +254,14 @@ export default function App() {
                 element={
                   <ProtectedRoute allowedRoles={["admin"]}>
                     <AdminCatalogPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/assistant"
+                element={
+                  <ProtectedRoute allowedRoles={["admin"]}>
+                    <AssistantPage />
                   </ProtectedRoute>
                 }
               />

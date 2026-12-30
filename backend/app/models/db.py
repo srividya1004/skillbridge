@@ -96,6 +96,14 @@ def ensure_indexes(db):
     db.notifications.create_index([("recipient_id", ASCENDING), ("created_at", DESCENDING)], name="idx_notif_recipient_time")
     db.notifications.create_index([("recipient_id", ASCENDING), ("dedupe_key", ASCENDING)], unique=True, sparse=True, name="uniq_notif_dedupe")
 
+    # Stage 6: AI Assistant conversations, messages, and confirmation nonces
+    db.ai_conversations.create_index([("owner_id", ASCENDING), ("updated_at", DESCENDING)], name="idx_ai_conv_owner_time")
+    db.ai_messages.create_index([("conversation_id", ASCENDING), ("created_at", ASCENDING)], name="idx_ai_msg_conv_time")
+    db.ai_messages.create_index([("owner_id", ASCENDING), ("created_at", DESCENDING)], name="idx_ai_msg_owner_time")
+    db.ai_action_confirmations.create_index([("nonce", ASCENDING)], unique=True, name="uniq_ai_action_nonce")
+    db.ai_action_confirmations.create_index([("owner_id", ASCENDING), ("created_at", DESCENDING)], name="idx_ai_action_owner_time")
+    db.ai_action_confirmations.create_index([("expires_at", ASCENDING)], expireAfterSeconds=0, name="ttl_ai_action_expires")
+
     from app.intelligence.career_dev import ensure_career_dev_catalog
 
     ensure_career_dev_catalog(db)

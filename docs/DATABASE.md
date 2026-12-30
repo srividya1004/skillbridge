@@ -25,3 +25,6 @@ No production in-memory database fallback is permitted.
 | `role_requirements` | `role_key`, `role_name`, `industry`, `required_skills`, `preferred_skills`, `active` | Unique `role_key` |
 | `applications` | `applicant_id`, `job_id`, `recruiter_id`, `resume_id`, `resume_name`, `shared_skills`, `status`, `interview_details`, `status_history`, `submitted_at` | Unique `(applicant_id, job_id)`; `(job_id, status, submitted_at DESC)`; `(applicant_id, submitted_at DESC)` |
 | `notifications` | `recipient_id`, `event_type`, `title`, `message`, `link`, `read`, `dedupe_key`, `created_at` | `(recipient_id, created_at DESC)`; Unique sparse `(recipient_id, dedupe_key)` |
+| `ai_conversations` | `owner_id`, `role`, `title`, `context_meta`, `message_count`, `created_at`, `updated_at` | `(owner_id, updated_at DESC)` |
+| `ai_messages` | `conversation_id`, `owner_id`, `sender`, `text`, `intent`, `provider_mode`, `suggestions`, `action_proposal`, `created_at` | `(conversation_id, created_at ASC)`; `(owner_id, created_at DESC)` |
+| `ai_action_confirmations` | `nonce`, `owner_id`, `conversation_id`, `action_name`, `args`, `preview_summary`, `status`, `created_at`, `expires_at` | Unique `nonce`; `(owner_id, created_at DESC)`; TTL `expires_at` |

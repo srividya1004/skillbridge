@@ -51,3 +51,60 @@
     scroll-behavior: auto !important;
   }
 }
+
+@keyframes sbOrbFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes sbOrbListen {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+@keyframes sbOrbThink {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(8deg) scale(1.04); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes sbOrbSpeak {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.06); }
+  70% { transform: scale(0.97); }
+}
+
+@keyframes sbWingFlap {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-6deg); }
+}
+
+@keyframes sbSparkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50% { opacity: 0.95; transform: scale(1.2); }
+}
+
+@keyframes sbChatReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sb-orb-idle { animation: sbOrbFloat 4s ease-in-out infinite; }
+.sb-orb-listening { animation: sbOrbListen 1.2s ease-in-out infinite; }
+.sb-orb-thinking { animation: sbOrbThink 1.4s ease-in-out infinite; }
+.sb-orb-speaking { animation: sbOrbSpeak 0.9s ease-in-out infinite; }
+.sb-orb-idle .sb-wing-left,
+.sb-orb-listening .sb-wing-left { animation: sbWingFlap 3.5s ease-in-out infinite; }
+.sb-orb-idle .sb-wing-right,
+.sb-orb-listening .sb-wing-right { animation: sbWingFlap 3.5s ease-in-out infinite reverse; }
+.sb-orb-speaking .sb-wing-left { animation: sbWingFlap 0.95s ease-in-out infinite; }
+.sb-orb-speaking .sb-wing-right { animation: sbWingFlap 0.95s ease-in-out infinite reverse; }
+.sb-orb-sparkle-1 { animation: sbSparkle 2.4s ease-in-out infinite; }
+.sb-orb-sparkle-2 { animation: sbSparkle 3.1s ease-in-out 0.7s infinite; }
+.sb-chat-reveal { animation: sbChatReveal 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }

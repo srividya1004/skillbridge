@@ -46,6 +46,13 @@ class BaseConfig:
     JOOBLE_API_KEY = os.getenv("JOOBLE_API_KEY", "").strip()
     JOOBLE_DAILY_LIMIT = int(os.getenv("JOOBLE_DAILY_LIMIT", "100"))
 
+    # Google Gemini Free Tier (disabled if GEMINI_API_KEY is unset; non-PII semantic planning only)
+    GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+    GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+    GEMINI_DAILY_LIMIT = int(os.getenv("GEMINI_DAILY_LIMIT", "250"))
+    GEMINI_RPM_LIMIT = int(os.getenv("GEMINI_RPM_LIMIT", "12"))
+    GEMINI_TIMEOUT_SEC = float(os.getenv("GEMINI_TIMEOUT_SEC", "6.0"))
+
     APP_PUBLIC_URL = os.getenv("APP_PUBLIC_URL", "http://localhost:5173").strip()
     MAX_CONTENT_LENGTH = 2 * 1024 * 1024  # 2 MB initial limit per SRD
     RATE_LIMIT_AUTH_MAX = int(os.getenv("RATE_LIMIT_AUTH_MAX", "15"))

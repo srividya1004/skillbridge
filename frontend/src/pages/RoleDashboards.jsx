@@ -97,10 +97,10 @@ export function SeekerDashboard() {
           <Card>
             <p className="text-xs font-medium text-[var(--sb-text-muted)]">Latest ATS Score</p>
             <p className="mt-1 text-2xl font-extrabold text-[var(--sb-blue-accessible)] dark:text-[var(--sb-cyan)]">
-              {dash?.latest_ats ? `${dash.latest_ats.score}%` : "Not checked"}
+              {dash?.latest_ats?.score != null ? `${dash.latest_ats.score}%` : "Not checked"}
             </p>
             <Link to="/seeker/ats" className="text-xs text-[var(--sb-blue-accessible)] dark:text-[var(--sb-cyan)] hover:underline mt-1 inline-block">
-              {dash?.latest_ats ? `${dash.latest_ats.mode.replace("_", " ")} check` : "Run ATS check →"}
+              {dash?.latest_ats?.score != null ? `${(dash.latest_ats.mode || "general").replace("_", " ")} check` : "Run ATS check →"}
             </Link>
           </Card>
 

@@ -766,16 +766,40 @@ def get_seeker_dashboard():
 
     # 1. Resumes & ATS evaluations
     resume_count = db.resumes.count_documents({"owner_id": uid})
-    ats_docs = list(db.ats_evaluations.find({"owner_id": uid}).sort("created_at", -1).limit(6))
-    latest_ats = ats_docs[0] if ats_docs else None
+    ats_docs = list(db.ats_evaluations.find({"owner_id": uid}).sort("created_at", -1).limit(12))
+
+    def _ats_score(d):
+        if not d:
+            return None
+        val = d.get("total_score")
+        if val is None:
+            val = d.get("overall_score")
+        return round(float(val), 2) if isinstance(val, (int, float)) else None
+
+    valid_ats_docs = [d for d in ats_docs if _ats_score(d) is not None]
+    latest_ats = valid_ats_docs[0] if valid_ats_docs else None
+    # Plot only comparable historical scores matching latest_ats mode, target_role, and rubric_version
+    comparable_docs = []
+    if latest_ats:
+        l_mode = latest_ats.get("mode", "general")
+        l_role = latest_ats.get("target_role", "")
+        l_rubric = latest_ats.get("rubric_version", "1.1.0")
+        comparable_docs = [
+            d for d in valid_ats_docs
+            if d.get("mode", "general") == l_mode
+            and d.get("target_role", "") == l_role
+            and d.get("rubric_version", "1.1.0") == l_rubric
+        ][:6]
     ats_trend = [
         {
             "id": str(d["_id"]),
             "mode": d.get("mode", "general"),
-            "score": d.get("overall_score"),
+            "resume_name": d.get("resume_name", ""),
+            "rubric_version": d.get("rubric_version", "1.1.0"),
+            "score": _ats_score(d),
             "created_at": d["created_at"].isoformat() if d.get("created_at") else None,
         }
-        for d in reversed(ats_docs)
+        for d in reversed(comparable_docs)
     ]
 
     # 2. Skill Gap & Readiness
@@ -849,7 +873,9 @@ def get_seeker_dashboard():
     # 6. Real Recent Activity Feed
     activity = []
     if latest_ats:
-        activity.append({"type": "ats", "label": f"ATS check scored {latest_ats.get('overall_score')}%", "at": latest_ats["created_at"].isoformat() if latest_ats.get("created_at") else None})
+        latest_ats_score = _ats_score(latest_ats)
+        if latest_ats_score is not None:
+            activity.append({"type": "ats", "label": f"ATS check scored {latest_ats_score}%", "at": latest_ats["created_at"].isoformat() if latest_ats.get("created_at") else None})
     if latest_gap:
         activity.append({"type": "gap", "label": f"Skill gap check for {latest_gap.get('target_role') or 'role'}", "at": latest_gap["created_at"].isoformat() if latest_gap.get("created_at") else None})
     if roadmaps:
@@ -863,7 +889,13 @@ def get_seeker_dashboard():
         "onboarding_completed": bool(profile.get("onboarding_completed", False)),
         "skills_count": len(profile.get("skills") or []),
         "resume_count": resume_count,
-        "latest_ats": {"score": latest_ats.get("overall_score"), "mode": latest_ats.get("mode")} if latest_ats else None,
+        "latest_ats": {
+            "score": _ats_score(latest_ats),
+            "mode": latest_ats.get("mode", "general"),
+            "resume_name": latest_ats.get("resume_name", ""),
+            "rubric_version": latest_ats.get("rubric_version", "1.1.0"),
+            "created_at": latest_ats["created_at"].isoformat() if latest_ats.get("created_at") else None,
+        } if latest_ats else None,
         "ats_trend": ats_trend,
         "gap_summary": gap_summary,
         "active_roadmap": active_rm,

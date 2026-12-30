@@ -75,3 +75,10 @@ Response envelope:
 - `GET /api/v1/admin/overview`, `/admin/recruiters`, `/admin/users`, `/admin/jobs`, `/admin/audit` — `admin` only (`200`).
 - `PATCH /api/v1/admin/recruiters/{id}/verification`, `/admin/users/{id}/status`, `/admin/jobs/{id}/moderation` — `admin` + CSRF (`200`).
 - `GET/POST /api/v1/admin/catalog/roles`, `POST /api/v1/admin/catalog/questions`, `POST /api/v1/admin/catalog/resources` — `admin` + CSRF (`200`/`201`). Expandable MongoDB catalog management.
+
+## SkillBridge AI Assistant (Stage 6)
+- `GET /api/v1/assistant/suggestions` — Authenticated (`200`). Returns role-aware starter questions.
+- `GET /api/v1/assistant/conversations`, `POST /api/v1/assistant/conversations` — Authenticated (`200`/`201` + CSRF on POST). Lists or creates owner-scoped AI conversations.
+- `GET /api/v1/assistant/conversations/{id}`, `DELETE /api/v1/assistant/conversations/{id}` — Authenticated (`200` + CSRF on DELETE). Reads or deletes a conversation along with all its messages and pending confirmations (owner-scoped).
+- `POST /api/v1/assistant/chat` — Authenticated + CSRF (`200`, rate-limited 25/min/user). Runs the hybrid SkillBridge Intelligence Engine (TF-IDF + phrase intent classification, follow-up context resolution, authorized service retrieval, and optional non-PII Gemini hook when configured/approved), returning grounded replies, suggestions, and optional confirmation-gated `action_proposal`.
+- `POST /api/v1/assistant/actions/confirm`, `POST /api/v1/assistant/actions/cancel` — Authenticated + CSRF (`200`/`409`/`410`). Atomically claims and reauthorizes expiring one-time confirmation nonces bound to `(owner_id, action_name, args)`, executes allowlisted actions (`save_job`, `unsave_job`, `update_learning_progress`, `update_application_status`, `verify_recruiter`), and logs `audit_logs`.

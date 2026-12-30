@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import BrandLogo from "../components/BrandLogo";
+import FloatingAssistant from "../components/FloatingAssistant";
 import ThemeToggle from "../components/ThemeToggle";
 import { StatusBadge } from "../components/Status";
 import { useAuth } from "../context/AuthContext";
@@ -60,7 +61,7 @@ const NAV_BY_ROLE = {
     },
     {
       group: "Assistant",
-      items: [{ to: "/seeker/assistant", label: "SkillBridge AI", icon: Sparkles, pending: true }],
+      items: [{ to: "/seeker/assistant", label: "SkillBridge AI", icon: Sparkles }],
     },
   ],
   recruiter: [
@@ -72,7 +73,7 @@ const NAV_BY_ROLE = {
         { to: "/recruiter/talent", label: "Discover Talent", icon: Users },
         { to: "/recruiter/company", label: "Company Profile", icon: Building2 },
         { to: "/notifications", label: "Notifications", icon: Bell },
-        { to: "/recruiter/assistant", label: "SkillBridge AI", icon: MessageSquare, pending: true },
+        { to: "/recruiter/assistant", label: "SkillBridge AI", icon: MessageSquare },
       ],
     },
   ],
@@ -85,6 +86,7 @@ const NAV_BY_ROLE = {
         { to: "/admin/users", label: "Users & Jobs", icon: Users },
         { to: "/admin/taxonomy", label: "Catalog & Audit", icon: Target },
         { to: "/notifications", label: "Notifications", icon: Bell },
+        { to: "/admin/assistant", label: "SkillBridge AI", icon: Sparkles },
       ],
     },
   ],
@@ -224,6 +226,7 @@ export default function AppShell({ children }) {
 
         <main className="mx-auto w-full max-w-[1380px] flex-1 p-4 sm:p-6 lg:px-10">{children}</main>
       </div>
+      <FloatingAssistant />
     </div>
   );
 }
