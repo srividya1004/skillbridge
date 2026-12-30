@@ -22,6 +22,7 @@
 2. **Brevo Transactional Email**: Configure `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, and `BREVO_SENDER_NAME` on Render for verification and password recovery.
 3. **Separate Pilot DB Credentials**: Local `.env` uses `skillbridge_dev` and Render uses `skillbridge_pilot`; provision a separate least-privilege MongoDB Atlas database user/credential for the hosted pilot before accepting real user data.
 4. **One-Time Production Admin Provisioning**: Never copy local `skillbridge_dev` admin credentials into production. Provision a dedicated production administrator in `skillbridge_pilot` once via Render Shell (`python -m app.utils.bootstrap_admin` with unique production `ADMIN_BOOTSTRAP_EMAIL` and `ADMIN_BOOTSTRAP_PASSWORD`).
+5. **Gemini 3.5 Flash-Lite on Render (Optional Free Tier)**: Add `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `GEMINI_DAILY_LIMIT=250`, and `GEMINI_RPM_LIMIT=12` in Render Environment Variables to enable Gemini hybrid semantic routing in production (without it, Render automatically falls back to `local_sie`). Keep `GEMINI_API_KEY` secret and never enable paid billing.
 
 ## Required Manual Setup (User Action)
 1. **MongoDB Atlas**: Create free M0 cluster, create DB user, allow network access (`0.0.0.0/0` for Render dynamic IPs), copy `MONGODB_URI` into `.env` (local) and Render Environment Variables.

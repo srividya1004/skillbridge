@@ -129,6 +129,12 @@
   - Recruiter pending-approval gating on candidate discovery, honest fallback, and Admin pending-recruiter queue -> `verify_recruiter` confirmation -> approval + audit log.
 - **Frontend Lint & Production Build**: `npm run lint` (`0` errors, `2` pre-existing context warnings) and `npm run build` (`17.25s`) passed.
 - **Stage 6 3-Role Authenticated Playwright Suite**: Verified Dashboard `78.5%` sync, Floating AI Companion (`78.5/100`) on `/seeker`, dedicated `/seeker/assistant` (ATS follow-up `"why?"`, unfamiliar question, `"Top Matching Jobs for Your Profile"`, `Confirm` action, `Replay` TTS & voice controls/fallback, conversation delete), `/recruiter/assistant`, `/admin/assistant`, favicon fix (`0` 404/console errors), and `390px`/`768px`/`1440px` responsiveness in `light` & `dark` themes. Cleaned up `2` synthetic test users.
+- **Hosted Stage 6 Pilot Verification (`https://skillbridge-kohl-six.vercel.app`, commit `8688d6c`)**:
+  - `GET /api/v1/health/ready`: `200 connected`.
+  - Seeker `"What jobs are matching my skills?"` -> `get_job_recommendations` (`provider_mode: local_sie` on Render because `GEMINI_API_KEY` is not yet configured in Render env vars), `"Save this job"` -> `actions/confirm` (`200`) + replay (`409`).
+  - Cross-user conversation read/delete isolation (`404`) and Recruiter assistant (`200`).
+  - Hosted Playwright UI checks (Floating + Dedicated `/seeker/assistant`, `Replay` TTS & voice controls/fallback, `390px`/`768px`/`1440px` in `light` & `dark` themes): `0` horizontal overflow, `0` console/page errors (including favicon).
+  - Cleaned up `3` synthetic hosted test users from `skillbridge_pilot`.
 - **Model Evaluation & Known Limitations**:
   - Hybrid SIE uses `gemini-3.5-flash-lite` (Free Tier, 12 RPM / 250 RPD project-wide cap, 6s timeout, zero PII transmitted) for semantic tool planning & general career guidance, with deterministic `local_sie` fallback. Free-tier prompts/outputs may be used by Google to improve products, so private resumes, emails, phone numbers, and DB records are never sent externally.
   - Browser voice (`SpeechRecognition` / `speechSynthesis`) releases `getUserMedia` tracks before `SpeechRecognition.start()` to prevent Windows WASAPI mic contention, persists `sb_voice_enabled` and `sb_mic_device_id` in `localStorage`, and uses `Stop`/`Mute`/`Replay`/`Retry` controls. Headless Chromium verifies UI controls and fallback; live physical mic/speaker capture should be confirmed in Chrome/Edge on localhost/HTTPS.
