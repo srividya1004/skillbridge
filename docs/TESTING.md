@@ -197,7 +197,7 @@
   - Hosted GitHub Actions manual dispatch (`dry_run: true` supported) returned `users_checked=0, total_matched=0, sent=0, failed=0, retried=0, skipped_quota=0` without emailing real users.
   - Controlled Brevo transactional email delivery verified (`201 Created` via `/v3/smtp/email` using an authorized test account; provider acceptance is distinct from confirmed human inbox placement).
   - Manually accessible `res-finmod-cfi` verified as `access_type: "free_preview"` (`paid_note`: free articles/templates; full FMVA program is paid; automated HTTP `GET` returns `403` bot-protection).
-  - External Gemini remains disabled by default (`GEMINI_EXTERNAL_ENABLED=false`, `local_sie` active); Google OAuth branding approval and interactive physical browser mic/speaker voice testing remain pending manual items.
+  - External Gemini remains disabled by default (`GEMINI_EXTERNAL_ENABLED=false`, `local_sie` active); Speech-to-Text and Text-to-Speech passed manual production verification in Chrome on HTTPS; Google OAuth branding approval remains the only pending manual item.
 - **Bounded Local Concurrency & Memory (`stage7c_perf_concurrency.py`)**:
   - `6` concurrent multi-role sessions (`job_seeker` + `recruiter`) against local Flask (`127.0.0.1:5000`) + Atlas `skillbridge_dev`: completed in `1.41s`, `p50=1069ms`, `max=1397ms`, `0` failures, `dry_run` cron dispatch `200`, Flask RSS memory `42.8 MB` (within Render Free `512 MB` limit).
 - **Database Catalog & Link Audit (`skillbridge_dev`)**: `7` reviewed multi-industry assessment skills (`digital marketing`, `financial modeling`, `java`, `javascript`, `python`, `sql`, `talent acquisition`) and `34` active learning resources with `0` non-HTTPS URLs.
