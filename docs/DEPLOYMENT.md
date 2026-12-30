@@ -4,7 +4,7 @@
 - **Frontend**: Vercel Hobby (`frontend/`, root directory `frontend`).
 - **Backend**: Render Free (`render.yaml`, Gunicorn `gthread` with 1 worker and 4 threads, `512 MB` RAM limit, 15-min idle sleep).
 - **Database**: MongoDB Atlas Free (M0, `512 MB` storage limit).
-- **Same-Origin `/api` Routing**: `frontend/vercel.json` proxies `/api/:path*` to the Render backend URL so `HttpOnly` `sb_session` and `sb_csrf` cookies remain same-origin (`SameSite=Lax; Secure`). Update `REPLACE_WITH_RENDER_SERVICE.onrender.com` in `frontend/vercel.json` once your Render service URL is created.
+- **Same-Origin `/api` Routing**: `frontend/vercel.json` proxies `/api/:path*` to `https://skillbridge-api-kath.onrender.com/api/:path*` so `HttpOnly` `sb_session` and `sb_csrf` cookies remain same-origin (`SameSite=Lax; Secure`). SPA fallback routes `/(.*)` to `/index.html`.
 
 ## Environment Separation (Dev vs. Pilot vs. Test)
 - **Local Development (`.env`)**: `MONGODB_DB_NAME=skillbridge_dev` (keeps local development data isolated from the public pilot).
