@@ -195,3 +195,54 @@ def test_bootstrap_admin_login_dashboard_and_isolation(monkeypatch):
     assert client.post("/api/v1/notifications/job-alerts/run", headers={"X-CSRF-Token": csrf_tok}).status_code == 403
     assert client.get("/api/v1/recruiter/jobs").status_code == 403
 
+
+def test_gemini_privacy_pii_and_region_fail_closed(monkeypatch):
+    from app.intelligence import gemini_client
+
+    db = mongomock.MongoClient().db
+    app = create_app("testing", db_override=db)
+    monkeypatch.setenv("GEMINI_API_KEY", "dummy-key-never-called")
+
+    called = []
+    monkeypatch.setattr(
+        gemini_client.urllib.request,
+        "urlopen",
+        lambda *a, **kw: called.append(True),
+    )
+
+    with app.test_request_context("/api/v1/assistant/chat"):
+        # Disabled by default server-side even when GEMINI_API_KEY is present
+        p_off, m_off = gemini_client.plan_with_gemini(
+            db, "job_seeker", "/seeker", "What jobs match my skills?", [], [],
+            {"verified_18_plus": True, "verified_region_code": "IN"},
+        )
+        assert p_off is None and m_off == "external_ai_disabled"
+
+        monkeypatch.setenv("GEMINI_EXTERNAL_ENABLED", "true")
+
+        # Unknown age/region eligibility must fail closed even without restricted IP headers
+        plan0, mode0 = gemini_client.plan_with_gemini(db, "job_seeker", "/seeker", "What jobs match my skills?", [], [], {})
+        assert plan0 is None and mode0 == "eligibility_unverified_fallback"
+
+        # Restricted region (EEA/UK/CH) must fail closed even with verified_18_plus=True
+        plan, mode = gemini_client.plan_with_gemini(
+            db, "job_seeker", "/seeker", "What jobs match my skills?", [], [],
+            {"verified_18_plus": True, "verified_region_code": "DE"},
+        )
+        assert plan is None and mode == "region_restricted_fallback"
+
+        # PII / confidential input must fail closed even when age and region are verified
+        plan_pii, mode_pii = gemini_client.plan_with_gemini(
+            db, "job_seeker", "/seeker", "My email is alice@example.com", [], [],
+            {"verified_18_plus": True, "verified_region_code": "IN"},
+        )
+        assert plan_pii is None and mode_pii == "pii_fail_closed"
+
+        plan2, mode2 = gemini_client.plan_with_gemini(
+            db, "job_seeker", "/seeker", "Here is my aadhaar 1234 5678 9012", [], [],
+            {"verified_18_plus": True, "verified_region_code": "IN"},
+        )
+        assert plan2 is None and mode2 == "pii_fail_closed"
+
+    assert len(called) == 0
+

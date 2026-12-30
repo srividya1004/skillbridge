@@ -51,7 +51,8 @@ class BaseConfig:
     JOOBLE_API_KEY = os.getenv("JOOBLE_API_KEY", "").strip()
     JOOBLE_DAILY_LIMIT = int(os.getenv("JOOBLE_DAILY_LIMIT", "100"))
 
-    # Google Gemini Free Tier (disabled if GEMINI_API_KEY is unset; non-PII semantic planning only)
+    # Google Gemini Free Tier (disabled by default server-side until age/region eligibility is verified)
+    GEMINI_EXTERNAL_ENABLED = _parse_bool(os.getenv("GEMINI_EXTERNAL_ENABLED"), False)
     GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
     GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
     GEMINI_DAILY_LIMIT = int(os.getenv("GEMINI_DAILY_LIMIT", "250"))

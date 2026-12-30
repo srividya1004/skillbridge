@@ -172,10 +172,14 @@
   - Cleaned up all synthetic hosted test records (`3` synthetic users) from `skillbridge_pilot`.
   - Note: GitHub CLI (`gh`) is not installed locally, so `workflow_dispatch` on `.github/workflows/job-alerts-cron.yml` (`30 3 * * *` UTC) can be triggered from the GitHub Actions tab for a live cron dispatch check without emailing real users. Provider acceptance (`201 Created` from Brevo API) is distinct from confirmed human inbox delivery.
 
-## 14. Stage 7 Phase C: Security, Scalability, AI & Application-Wide Audit (30 Dec 2026, Local)
-- **Pytest (`.\.venv\Scripts\python.exe -m pytest backend\tests -v`)**: **49 passed, 0 failed** (`18.27s`), including [test_stage7c_security_reliability.py](backend/tests/test_stage7c_security_reliability.py):
+## 14. Stage 7 Phase C: Security, Scalability, AI & Application-Wide Audit (30 Dec 2026, Local + Hosted)
+- **Pytest (`.\.venv\Scripts\python.exe -m pytest backend\tests -v`)**: **51 passed, 0 failed** (`26.06s`), including [test_stage7c_security_reliability.py](backend/tests/test_stage7c_security_reliability.py):
   - Security headers (`Permissions-Policy`, `Cache-Control: no-store` on `/api/v1/auth*` & `/api/v1/resumes*`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`) and `RedactingFilter` log sanitization.
   - `POST /api/v1/notifications/cron/dispatch` with `dry_run: true` (matches fresh jobs without DB writes or Brevo sends), valid 1-click `unsubscribe` cancelling queued `email_outbox` rows, and 30-day external job freshness filtering.
+  - `bootstrap_admin.main()` → duplicate-safe re-run → `POST /api/v1/auth/login` → `GET /api/v1/admin/overview` → `403` cross-role isolation.
+  - Gemini free-tier privacy & eligibility fail-closed gates (`eligibility_unverified_fallback` when 18+/region is unknown, `region_restricted_fallback` on EEA/UK/CH, `pii_fail_closed` on emails/Aadhaar/confidential markers, zero external HTTP calls).
+- **Learning Resource Link Verification (`verify_learning_links.py`, 34 active resources)**: `33/34` returned HTTP `200`/`3xx` with matching documentation/course titles; `1/34` (`res-finmod-cfi`, `https://corporatefinanceinstitute.com/resources/financial-modeling/`) returned HTTP `403` (automated bot protection).
+- **Manual Milestones Recorded (30 Dec 2026)**: Production admin login (`skillbridge_pilot`), Google OAuth public publishing, and Google Search Console ownership verification (`5b0a398`) completed manually; Google OAuth branding approval remains pending.
 - **Bounded Local Concurrency & Memory (`stage7c_perf_concurrency.py`)**:
   - `6` concurrent multi-role sessions (`job_seeker` + `recruiter`) against local Flask (`127.0.0.1:5000`) + Atlas `skillbridge_dev`: completed in `1.41s`, `p50=1069ms`, `max=1397ms`, `0` failures, `dry_run` cron dispatch `200`, Flask RSS memory `42.8 MB` (within Render Free `512 MB` limit).
 - **Database Catalog & Link Audit (`skillbridge_dev`)**: `7` reviewed multi-industry assessment skills (`digital marketing`, `financial modeling`, `java`, `javascript`, `python`, `sql`, `talent acquisition`) and `34` active learning resources with `0` non-HTTPS URLs.

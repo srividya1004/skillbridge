@@ -21,7 +21,7 @@ const TERMS_SECTIONS = [
   },
   {
     title: "5. AI Assistant & Automated Actions",
-    body: "The SkillBridge AI Assistant answers questions using your authorized platform records and optional non-PII Gemini semantic routing. Any state-changing action requested through the assistant requires your explicit confirmation before execution.",
+    body: "The SkillBridge AI Assistant answers questions using your authorized platform records and our local SkillBridge Intelligence Engine (external Gemini routing is temporarily disabled by default). Any state-changing action requested through the assistant requires your explicit confirmation before execution.",
   },
   {
     title: "6. Email Communications",

@@ -16,8 +16,8 @@ const SECTIONS = [
     body: "If you choose Continue with Google, SkillBridge uses OIDC with PKCE (S256) and verifies the Google ID token signature to read only your verified email address, display name, and Google account identifier (sub). Google Sign-In is available for Job Seekers and Recruiters only. To protect account security, Google Sign-In does not automatically merge with an existing email-and-password account solely by matching email.",
   },
   {
-    title: "4. Gemini AI Integration & Voice Privacy",
-    body: "SkillBridge uses an optional free-tier Google Gemini model (gemini-3.5-flash-lite) solely for non-sensitive intent routing and general career guidance, with an automatic local deterministic fallback. Private resumes, email addresses, phone numbers, and internal record IDs are redacted before any external AI request. Because Google's free-tier API terms may allow Google to use submitted prompts to improve its products, never paste confidential personal documents into AI chat prompts. Voice input and speech output run through your browser's Web Speech API; raw audio is not stored on SkillBridge servers.",
+    title: "4. SkillBridge AI & Voice Privacy",
+    body: "SkillBridge currently powers its AI Assistant using our deterministic local SkillBridge Intelligence Engine (local_sie) on our own backend, using your authorized platform records. External Google Gemini requests are temporarily disabled by default until verified 18+ age and regional eligibility under Gemini's free-tier terms can be established. Private resumes, email addresses, phone numbers, and confidential records are never transmitted to external AI providers. Voice input and speech output run through your browser's Web Speech API; raw audio is not stored on SkillBridge servers.",
   },
   {
     title: "5. Email Notifications & Preferences",

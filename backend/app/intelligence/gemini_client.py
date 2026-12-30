@@ -9,6 +9,44 @@ from collections import deque
 from datetime import datetime, timezone
 
 _RPM_BUCKETS = deque()
+_RESTRICTED_FREE_TIER_COUNTRIES = frozenset({
+    "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU",
+    "IS", "IE", "IT", "LV", "LI", "LT", "LU", "MT", "NL", "NO", "PL", "PT", "RO",
+    "SK", "SI", "ES", "SE", "CH", "GB", "UK",
+})
+_ALLOWED_ROLES = frozenset({"job_seeker", "recruiter", "admin"})
+
+
+def contains_sensitive_or_confidential_input(text: str) -> bool:
+    """Fail closed to local_sie if input contains PII, secrets, or pasted resume blocks."""
+    raw = text or ""
+    if len(raw) > 600:
+        return True
+    if re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", raw):
+        return True
+    if re.search(r"\b(?:\+?\d[\d\s\-()]{7,}\d)\b", raw):
+        return True
+    if re.search(r"\b[0-9a-fA-F]{24}\b", raw):
+        return True
+    if re.search(r"\b(?:password|passwd|secret|api_key|token|bearer|aadhaar|aadhar|pan\s*card|ssn|passport)\b", raw, re.I):
+        return True
+    return False
+
+
+def _is_eligible_for_free_tier(context_flags: dict | None = None) -> tuple[bool, str]:
+    """
+    Fail closed to local_sie whenever 18+ age or regional eligibility cannot be
+    verified from trusted server-side state (never rely solely on a global env var
+    or untrusted request headers).
+    """
+    flags = context_flags if isinstance(context_flags, dict) else {}
+    age_verified = flags.get("verified_18_plus") is True
+    region_code = str(flags.get("verified_region_code") or "").strip().upper()
+    if not age_verified or not region_code:
+        return False, "eligibility_unverified_fallback"
+    if region_code in _RESTRICTED_FREE_TIER_COUNTRIES:
+        return False, "region_restricted_fallback"
+    return True, "ok"
 
 
 def sanitize_non_pii_prompt(text: str) -> str:
@@ -72,9 +110,20 @@ def plan_with_gemini(
     Use Gemini 3.5 Flash-Lite (free tier) ONLY for non-PII semantic tool planning
     and general non-sensitive career guidance. Never sends resumes, emails, or DB records.
     """
+    external_enabled = os.getenv("GEMINI_EXTERNAL_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+    if not external_enabled:
+        return None, "external_ai_disabled"
+
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         return None, "unconfigured"
+
+    eligible, elig_reason = _is_eligible_for_free_tier(context_flags)
+    if not eligible:
+        return None, elig_reason
+
+    if contains_sensitive_or_confidential_input(message):
+        return None, "pii_fail_closed"
 
     model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
     daily_limit = int(os.getenv("GEMINI_DAILY_LIMIT", "250"))
@@ -86,6 +135,14 @@ def plan_with_gemini(
         return None, reason
 
     safe_question = sanitize_non_pii_prompt(message)
+    safe_role = role if role in _ALLOWED_ROLES else "guest"
+    raw_page = str(current_page or "/").split("?")[0].split("#")[0]
+    safe_page = raw_page if re.match(r"^/[A-Za-z0-9/_-]{0,40}$", raw_page) else "/"
+    safe_flags = {
+        k: v
+        for k, v in (context_flags or {}).items()
+        if k in ("has_resume", "has_ats", "has_skills", "last_tools")
+    }
     catalog_lines = "\n".join(f"- {t['id']}: {t['description']}" for t in tool_catalog)
 
     system_instruction = (
@@ -94,8 +151,8 @@ def plan_with_gemini(
         "NEVER invent jobs, scores, skills, courses, or user data. "
         "Return ONLY valid JSON with keys: "
         '{"tools": string[], "action": string|null, "clarification": string|null, "career_guidance": string|null}. '
-        f"User role: {role}. Current page: {current_page or '/'}. "
-        f"Context flags (non-identifying): {json.dumps(context_flags)}. "
+        f"User role: {safe_role}. Current page: {safe_page}. "
+        f"Context flags (non-identifying): {json.dumps(safe_flags)}. "
         f"Allowed tools for this role:\n{catalog_lines}\n"
         f"Allowed confirmation-gated actions for this role: {json.dumps(action_catalog)}. "
         "Rules:\n"

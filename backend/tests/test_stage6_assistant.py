@@ -322,6 +322,7 @@ def test_stage6_jobs_matching_skills_multi_intent_and_gemini_privacy_quota(app, 
     assert "9876543210" not in redacted
 
     # 4. Gemini 3.5 Flash-Lite hybrid routing + quota tracking + fallback on exhaustion
+    monkeypatch.setenv("GEMINI_EXTERNAL_ENABLED", "true")
     monkeypatch.setenv("GEMINI_API_KEY", "test-gemini-key-not-real")
     monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     monkeypatch.setenv("GEMINI_DAILY_LIMIT", "1")
@@ -354,6 +355,7 @@ def test_stage6_jobs_matching_skills_multi_intent_and_gemini_privacy_quota(app, 
 
     import urllib.request
     monkeypatch.setattr(urllib.request, "urlopen", _fake_urlopen)
+    monkeypatch.setattr("app.intelligence.gemini_client._is_eligible_for_free_tier", lambda _flags=None: (True, "ok"))
 
     r_gem = c.post(
         "/api/v1/assistant/chat",
