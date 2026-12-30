@@ -77,6 +77,14 @@
   - `Quantum Blockchain Astronaut | Bengaluru`: `0` exact, `0` alternatives (honest empty state).
   - Combined Jooble quota verified at `4/100` (`resets_at_utc: 00:00 UTC`).
 
+- **Hosted Stage 3 Pilot Verification (`https://skillbridge-kohl-six.vercel.app`)**:
+  - `GET /api/v1/health/ready` returned `200` (`database: connected`).
+  - Unauthenticated `GET /api/v1/jobs/recommendations` returned `401`; CSRF-missing `POST /api/v1/jobs/<id>/save` returned `403`.
+  - Default `GET /api/v1/jobs?limit=10` cold-start fetched `19` genuine Jooble India listings across `4` industries (`Software & IT`, `General`, `Human Resources`, `Core Engineering`), `configured: True`, `daily_limit: 100`.
+  - Cross-user isolation verified on hosted DB (`User A saved=1`, `User B saved=0`).
+  - Hosted Playwright E2E (`/seeker/jobs`) passed `SearchableCombobox` reopening, live search, `6/6` viewport/theme overflow checks (`390px`, `768px`, `1440px` in `light` & `dark`), and `0` console/page errors.
+  - All `5` synthetic hosted test users (`2` API + `3` Playwright) cleaned up from `skillbridge_pilot`.
+
 - **Known Limitations (Stage 3)**:
   - External Jooble India listings often omit `work_mode`, `job_type`, and original `posted_at` (providing `updated_at` and partial snippets); SkillBridge reports `"Not specified"` / `"Updated"` honestly rather than inferring `"onsite"` or fabricating posting dates.
   - `ROLE_SYNONYMS` covers major domains (`digital marketing`, `human resources`, `software engineer`, `python developer`, `finance`); niche or multi-word custom queries fall back to all-token matching.
