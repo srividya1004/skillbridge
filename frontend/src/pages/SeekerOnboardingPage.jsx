@@ -119,12 +119,12 @@ export default function SeekerOnboardingPage() {
         ) : (
           <form onSubmit={handleSave} className="space-y-6">
             {error && (
-              <div role="alert" className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-500">
+              <div role="alert" className="sb-alert-error rounded-xl p-3 text-sm font-medium">
                 {error}
               </div>
             )}
             {message && (
-              <div className="flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-emerald-600 dark:text-emerald-400">
+              <div className="sb-alert-success flex items-center gap-2 rounded-xl p-3 text-sm font-medium">
                 <CheckCircle2 className="h-4 w-4" /> {message}
               </div>
             )}

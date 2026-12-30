@@ -335,7 +335,7 @@ export default function JobExplorerPage() {
           </div>
         )}
         {providerStatus?.last_sync?.status === "rate_limited" && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-[var(--sb-text)]">
+          <div className="sb-alert-warning flex items-start gap-2.5 rounded-xl p-3 text-xs font-medium">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
             <span>{providerStatus.last_sync.message}</span>
           </div>
@@ -455,7 +455,7 @@ export default function JobExplorerPage() {
         )}
 
         {error && (
-          <div role="alert" className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3.5 text-sm text-rose-500">
+          <div role="alert" className="sb-alert-error rounded-xl p-3.5 text-sm font-medium">
             {error}
           </div>
         )}
@@ -528,7 +528,7 @@ export default function JobExplorerPage() {
               </div>
 
               {selectedJob.is_partial_snippet && (
-                <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-[var(--sb-text)]">
+                <div className="sb-alert-warning rounded-xl p-3 text-xs font-medium">
                   Preliminary match based on a partial job summary. Open the external link to read full job requirements before applying.
                 </div>
               )}

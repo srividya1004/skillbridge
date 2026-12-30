@@ -1,10 +1,10 @@
 export function StatusBadge({ tone = "neutral", children }) {
   const tones = {
-    neutral: "bg-slate-500/10 text-[var(--sb-text-muted)] border-[var(--sb-border)]",
-    info: "bg-[#087DB4]/12 text-[#087DB4] border-[#087DB4]/30",
-    success: "bg-[#10B981]/12 text-[#10B981] border-[#10B981]/30",
-    warning: "bg-amber-500/12 text-amber-600 dark:text-amber-400 border-amber-500/30",
-    danger: "bg-rose-500/12 text-rose-600 dark:text-rose-400 border-rose-500/30",
+    neutral: "bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-500/15 dark:text-slate-200 dark:border-slate-500/35",
+    info: "bg-sky-50 text-[#06628E] border-sky-300 dark:bg-[#087DB4]/20 dark:text-sky-200 dark:border-[#087DB4]/40",
+    success: "bg-emerald-50 text-emerald-900 border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-200 dark:border-emerald-500/40",
+    warning: "bg-amber-50 text-amber-900 border-amber-300 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-500/40",
+    danger: "bg-rose-50 text-rose-900 border-rose-300 dark:bg-rose-500/20 dark:text-rose-200 dark:border-rose-500/40",
   };
 
   return (
