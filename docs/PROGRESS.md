@@ -45,8 +45,8 @@ All F01–F22 from PRD start as Not started. For each requirement use status: Re
 | Requirement | Coding | Tests | Hosted |
 |---|---|---|---|
 | F01 auth, F02 onboarding | In progress (Stage 1 email/password, RBAC, onboarding implemented; OAuth/Brevo unconfigured) | Tested locally & hosted (pytest + E2E) | Deployed (`https://skillbridge-kohl-six.vercel.app`) |
-| F03 resume, F04 extraction | Implemented locally (PDF/DOCX, GridFS, spaCy PhraseMatcher, review/confirm) | Tested locally (pytest + live GridFS) | Pending deploy |
-| F05 ATS, F06 rewriting | Implemented locally (General & Job-Specific weights, non-fabricating rewrites, PDF report) | Tested locally (pytest + live ATS) | Pending deploy |
+| F03 resume, F04 extraction | Implemented & deployed (PDF/DOCX, GridFS, spaCy PhraseMatcher, review/confirm) | Tested locally & hosted (pytest + GridFS E2E) | Deployed (`https://skillbridge-kohl-six.vercel.app`) |
+| F05 ATS, F06 rewriting | Implemented & deployed (General without role, Job-Specific with role/JD, PDF report) | Tested locally & hosted (pytest + hosted E2E) | Deployed (`https://skillbridge-kohl-six.vercel.app`) |
 | F07 jobs, F08 ranking | Not started | Not run | Not deployed |
 | F09 gaps/insights, F10 roadmap | Not started | Not run | Not deployed |
 | F11 learning, F12 assessment, F13 progress | Not started | Not run | Not deployed |
@@ -72,7 +72,7 @@ Concept learned: Flask app factory, bounded MongoClient, Argon2id, HttpOnly+CSRF
 Requirement IDs: F01, F02, F21, F22 (Stage 1 foundation)
 Commit: `31a235f` (Stage 1 foundation) + Stage 1 final UI & Playwright responsive suite pushed to `main`
 Commands and test outcomes: `pytest backend/tests -v` (8 passed); `npm run lint` (0 errors); `npm run build` (built in 27.40s); `node tests/e2e/responsive.mjs` (Playwright Chromium: 16/16 viewport/theme checks passed across 320–1920px including 457px, 0 failures); live MongoDB Atlas `/api/v1/health/ready` (`200 connected`) and E2E auth/CSRF/onboarding/RBAC checks passed.
-Hosted URL / deployment evidence: Frontend `https://skillbridge-kohl-six.vercel.app` & Backend `https://skillbridge-api-kath.onrender.com` verified live (`200 connected`, hosted E2E API/concurrency/CSRF/RBAC & Playwright 16/16 passed; 4 synthetic accounts cleaned up).
-Actual changes: Locked approved visual identity in `docs/DESIGN_SYSTEM.md`; separated dev (`skillbridge_dev`) vs pilot (`skillbridge_pilot`) DBs; eliminated unauthenticated `401` console noise; deployed Stage 1 pilot on Render + Vercel and verified live hosted flows.
-Blocker and next step: Mandatory before real users — configure Google OAuth, Brevo email, and separate least-privilege pilot DB credentials; ready for Stage 2 review.
+Hosted URL / deployment evidence: Stage 2 live on `https://skillbridge-kohl-six.vercel.app` & `https://skillbridge-api-kath.onrender.com` (`3a10007`). Hosted smoke passed: `gen1=79.68`, `gen2=82.81`, `job=67.72`, `pdf=3121 bytes`, `4/4` synthetic accounts cleaned.
+Actual changes: Removed target role selector from General ATS; labeled cross-resume comparisons; verified 17/17 pytest, lint/build, and hosted Stage 2 E2E, isolation, concurrency, and latency.
+Blocker and next step: Check Render dashboard RSS memory; keep Google OAuth, Brevo, and separate pilot DB credentials tracked before real users. Ready for Stage 3 approval.
 Confirmed changes (user approval only): Normalized `*.md.md` doc filenames to `*.md`.

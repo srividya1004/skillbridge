@@ -55,7 +55,11 @@
   - **Distinct Resume & Cross-Resume Comparability Regression**: Verified weak (`18.08`) vs. strong (`92.22`) vs. fresher-with-projects (`81.56`) vs. keyword-stuffed (`38.39`) vs. digital-marketing (`84.06`) scores, identical repeated evaluations (`delta=0.0`), cross-resume comparability across different `resume_id`s when `mode`/`target_role`/`jd_hash`/`rubric_version` match, and distinct PDF reports per resume.
   - **Multi-Domain JD Verification**: Software & Digital Marketing resumes scored `> 60` on matching JDs and `< 25` on unrelated JDs.
 - **Authenticated ATS UI Playwright Suite (`node tests/e2e/ats_authenticated.mjs`)**: **6/6 viewport/theme combinations passed** (`390px`, `768px`, `1440px` in `light` and `dark` themes; zero overflow, zero console errors).
-- **Frontend Lint & Build**: `npm run lint` (`0` errors) and `npm run build` (`30.61s`) passed.
+- **Frontend Lint & Build**: `npm run lint` (`0` errors) and `npm run build` (`35.73s`) passed.
+- **Hosted Stage 2 Pilot Smoke (`https://skillbridge-kohl-six.vercel.app/api/v1`)**:
+  - Verified PDF (`v1.pdf`) & DOCX (`v2.docx`) upload to MongoDB Atlas GridFS (`skillbridge_pilot`), NLP extraction, General ATS without target role (`gen1=79.68`, `gen2=82.81` with cross-resume `comparable: true`), Job-Specific ATS (`67.72`), PDF report download (`3121 bytes`), cross-user `404` isolation, and 2 concurrent user uploads/evaluations.
+  - **Measured Hosted Response Times**: `ready=962 ms`, `upload_parse=4923 ms`, `gen_ats=2205 ms`, `job_ats=1928 ms`, `pdf_report=976 ms`.
+  - **Cleanup**: `4/4` synthetic test users and all associated GridFS blobs, analyses, and ATS evaluations removed.
 
 ## 6. Mandatory Pending Items Before Real Users
 - Google OAuth live configuration & smoke test (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`).

@@ -14,7 +14,8 @@
 ## Live Public Pilot URLs (Verified 30 Dec 2026)
 - **Frontend (Vercel Hobby)**: `https://skillbridge-kohl-six.vercel.app`
 - **Backend (Render Free)**: `https://skillbridge-api-kath.onrender.com`
-- **Same-Origin `/api` Proxy**: `https://skillbridge-kohl-six.vercel.app/api/v1/health/ready` → `200 connected`.
+- **Same-Origin `/api` Proxy**: `https://skillbridge-kohl-six.vercel.app/api/v1/health/ready` → `200 connected` (`962 ms`).
+- **Stage 2 Hosted Latency (Render Free 512 MB, warm)**: `upload+parse = 4923 ms`, `general ATS = 2205 ms`, `job-specific ATS = 1928 ms`, `PDF report = 976 ms`. Check Render dashboard metrics tab directly for live container RSS memory.
 
 ## Mandatory Pending Items Before Real Users
 1. **Google OAuth**: Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI` on Render.
