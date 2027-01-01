@@ -3,8 +3,6 @@ Rubric v1.1.0: Audits content depth, achievement impact, and keyword stuffing wh
 """
 import re
 from collections import Counter
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
 from app.intelligence.resume_parser import extract_skills_with_evidence
 
 RUBRIC_VERSION = "1.1.0"
@@ -351,6 +349,8 @@ def evaluate_job_specific_ats(analysis_doc: dict, jd_text: str, career_stage: st
         })
 
     # 2. Cosine Text Relevance (25)
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.metrics.pairwise import cosine_similarity
     vec = TfidfVectorizer(stop_words="english", ngram_range=(1, 2), max_features=2500)
     try:
         mat = vec.fit_transform([jd_text, raw_text])

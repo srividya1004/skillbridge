@@ -246,3 +246,118 @@ def test_gemini_privacy_pii_and_region_fail_closed(monkeypatch):
 
     assert len(called) == 0
 
+
+def test_job_alerts_external_updated_at_expiry_missing_and_dedupe(monkeypatch):
+    db = mongomock.MongoClient().db
+    app = create_app("testing", db_override=db)
+    app.config["CRON_DISPATCH_SECRET"] = "cron-secret-7c"
+    client = app.test_client()
+
+    now = datetime.now(timezone.utc)
+    uid = db.users.insert_one({
+        "name": "ExtAlert Seeker",
+        "email": "ext_alert@example.com",
+        "email_normalized": "ext_alert@example.com",
+        "role": "job_seeker",
+        "status": "active",
+        "created_at": now,
+    }).inserted_id
+    db.job_seeker_profiles.insert_one({
+        "user_id": uid,
+        "skills": ["Python", "Flask", "SQL"],
+        "target_roles": ["Backend Engineer"],
+        "preferred_locations": ["Bengaluru"],
+    })
+    get_or_create_preferences(db, uid)
+    db.notification_preferences.update_one(
+        {"user_id": uid},
+        {"$set": {"job_alerts_email": True, "job_alert_frequency": "daily", "min_match_score": 10}},
+    )
+
+    db.jobs.insert_many([
+        # 1. Recent Jooble-style external job: posted_at=None, updated_at=2 days ago, valid expires_at
+        {
+            "_id": ObjectId(),
+            "source": "jooble_india",
+            "external_id": "ext-recent-1",
+            "title": "Recent Python Flask Developer",
+            "company_name": "Recent Corp",
+            "location": "Bengaluru",
+            "required_skills": ["Python", "Flask", "SQL"],
+            "status": "active",
+            "posted_at": None,
+            "updated_at": now - timedelta(days=2),
+            "expires_at": now + timedelta(days=10),
+        },
+        # 2. Stale external job: posted_at=None, updated_at=45 days ago
+        {
+            "_id": ObjectId(),
+            "source": "jooble_india",
+            "external_id": "ext-stale-1",
+            "title": "Stale Python Developer",
+            "company_name": "Stale Corp",
+            "location": "Bengaluru",
+            "required_skills": ["Python", "SQL"],
+            "status": "active",
+            "posted_at": None,
+            "updated_at": now - timedelta(days=45),
+            "expires_at": now + timedelta(days=5),
+        },
+        # 3. Expired external job: recent updated_at, but expires_at in the past
+        {
+            "_id": ObjectId(),
+            "source": "jooble_india",
+            "external_id": "ext-expired-1",
+            "title": "Expired Python Developer",
+            "company_name": "Expired Corp",
+            "location": "Bengaluru",
+            "required_skills": ["Python", "SQL"],
+            "status": "active",
+            "posted_at": None,
+            "updated_at": now - timedelta(days=1),
+            "expires_at": now - timedelta(hours=1),
+        },
+        # 4. Missing both posted_at and updated_at
+        {
+            "_id": ObjectId(),
+            "source": "jooble_india",
+            "external_id": "ext-missing-1",
+            "title": "Missing Dates Python Developer",
+            "company_name": "Missing Corp",
+            "location": "Bengaluru",
+            "required_skills": ["Python", "SQL"],
+            "status": "active",
+            "posted_at": None,
+            "updated_at": None,
+            "expires_at": now + timedelta(days=10),
+        },
+    ])
+
+    brevo_calls = []
+    monkeypatch.setattr(
+        "app.services.notifications_service.send_transactional_email",
+        lambda *a, **kw: brevo_calls.append(a) or (True, "msg-ext", ""),
+    )
+
+    # Dry-run cron matches ONLY the 1 eligible recent external job (no DB writes, no emails)
+    r_dry = client.post(
+        "/api/v1/notifications/cron/dispatch",
+        headers={"X-Cron-Secret": "cron-secret-7c"},
+        json={"dry_run": True},
+    )
+    assert r_dry.status_code == 200
+    d = r_dry.get_json()["data"]
+    assert d["dry_run"] is True and d["total_matched"] == 1
+    assert db.notifications.count_documents({"recipient_id": uid}) == 0
+    assert db.email_outbox.count_documents({"recipient_id": uid}) == 0
+    assert len(brevo_calls) == 0
+
+    # Live run creates 1 alert & sends 1 email; 2nd run same day reports already_notified_today
+    with app.app_context():
+        user_doc = db.users.find_one({"_id": uid})
+        res1 = generate_job_alerts_for_user(db, user_doc, force=True)
+        assert res1["matched"] == 1 and res1["deduplicated"] is False and res1["reason"] == "matched"
+        res2 = generate_job_alerts_for_user(db, user_doc, force=True)
+        assert res2["matched"] == 1 and res2["deduplicated"] is True and res2["reason"] == "already_notified_today"
+    assert len(brevo_calls) == 1
+

@@ -4,8 +4,6 @@ import secrets
 from datetime import datetime, timedelta, timezone
 from bson import ObjectId
 from bson.errors import InvalidId
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
 
 from app.intelligence.candidate_ranker import rank_candidates_for_job
 from app.intelligence.gemini_client import plan_with_gemini
@@ -212,10 +210,12 @@ def _local_plan_tools(text: str, role: str, context_meta: dict | None) -> tuple[
     if role not in _VEC_CACHE:
         role_tools = [t for t in TOOL_REGISTRY if role in t["roles"]]
         corpus = [" ".join(t["samples"] + t["keywords"] + [t["description"]]) for t in role_tools]
+        from sklearn.feature_extraction.text import TfidfVectorizer
         vec = TfidfVectorizer(ngram_range=(1, 2), stop_words="english")
         mat = vec.fit_transform(corpus)
         _VEC_CACHE[role] = (role_tools, vec, mat)
 
+    from sklearn.metrics.pairwise import cosine_similarity
     role_tools, vec, mat = _VEC_CACHE[role]
     q_vec = vec.transform([cleaned])
     sims = cosine_similarity(q_vec, mat).flatten()

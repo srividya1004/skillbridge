@@ -25,21 +25,23 @@ import { apiRequest } from "../services/apiClient";
 
 export function SeekerDashboard() {
   const { user } = useAuth();
-  const [profile, setProfile] = useState(null);
   const [dash, setDash] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [wakingUp, setWakingUp] = useState(false);
 
   useEffect(() => {
-    Promise.all([
-      apiRequest("/users/me/profile").catch(() => null),
-      apiRequest("/users/me/dashboard").catch(() => null),
-    ])
-      .then(([prof, d]) => {
-        setProfile(prof);
-        setDash(d);
-      })
-      .finally(() => setLoading(false));
+    const wakeTimer = setTimeout(() => setWakingUp(true), 3500);
+    apiRequest("/users/me/dashboard")
+      .then((d) => setDash(d))
+      .catch(() => null)
+      .finally(() => {
+        clearTimeout(wakeTimer);
+        setWakingUp(false);
+        setLoading(false);
+      });
   }, []);
+
+  const onboardingDone = dash ? dash.onboarding_completed : user?.profile?.onboarding_completed;
 
   const readiness = dash?.gap_summary?.readiness_score;
   const rmPct =
@@ -80,8 +82,14 @@ export function SeekerDashboard() {
           />
         </div>
 
+        {loading && wakingUp && (
+          <div className="rounded-xl border border-[var(--sb-border)] bg-[var(--sb-surface)] p-3 text-xs text-[var(--sb-text-muted)]" role="status">
+            Loading dashboard data — waking up the free-tier backend can take 30–50 seconds on first visit...
+          </div>
+        )}
+
         {/* Onboarding prompt if profile incomplete */}
-        {!loading && profile && !profile.onboarding_completed && (
+        {!loading && dash && !onboardingDone && (
           <div className="rounded-xl border border-[var(--sb-border)] border-l-4 border-l-[var(--sb-blue)] bg-[var(--sb-surface)] p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="text-sm text-[var(--sb-text)]">
               <strong>Complete your career profile</strong> to unlock personalized job recommendations, skill gap checks, and tailored roadmaps.
@@ -127,15 +135,15 @@ export function SeekerDashboard() {
           <Card>
             <p className="text-xs font-medium text-[var(--sb-text-muted)]">Profile &amp; Saved Jobs</p>
             <div className="mt-1.5 flex items-center gap-2">
-              <StatusBadge tone={profile?.visibility ? "success" : "neutral"}>
-                {profile?.visibility ? "Recruiter Opt-In" : "Private"}
+              <StatusBadge tone={dash?.visibility ? "success" : "neutral"}>
+                {dash?.visibility ? "Recruiter Opt-In" : "Private"}
               </StatusBadge>
               <span className="text-xs font-semibold text-[var(--sb-text-muted)] inline-flex items-center gap-1">
                 <Bookmark className="w-3.5 h-3.5" /> {dash?.saved_jobs_count ?? 0} saved
               </span>
             </div>
             <p className="text-xs text-[var(--sb-text-muted)] mt-1.5">
-              {dash?.skills_count ?? profile?.skills?.length ?? 0} confirmed skills · {dash?.resume_count ?? 0} resumes
+              {dash?.skills_count ?? 0} confirmed skills · {dash?.resume_count ?? 0} resumes
             </p>
           </Card>
         </div>

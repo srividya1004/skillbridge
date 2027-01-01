@@ -94,12 +94,22 @@ export default function NotificationsPage() {
         method: "POST",
       });
       if (res.matched > 0) {
-        setStatusMsg(
-          `Found ${res.matched} matching job(s). In-app alert created` +
-            (res.outbox?.sent ? " and email sent." : res.outbox?.skipped_quota ? " (email paused due to daily quota)." : ".")
-        );
+        if (res.reason === "already_notified_today" || res.deduplicated) {
+          setStatusMsg(`Found ${res.matched} matching job(s). You were already notified for today.`);
+        } else {
+          setStatusMsg(
+            `Found ${res.matched} matching job(s). In-app alert created` +
+              (res.outbox?.sent ? " and email sent." : res.outbox?.skipped_quota ? " (email paused due to daily quota)." : ".")
+          );
+        }
       } else {
-        setStatusMsg("No new matching jobs above your match threshold right now.");
+        const reasonMap = {
+          no_active_jobs: "No eligible fresh jobs are available right now. Try searching in Job Explorer first.",
+          alerts_disabled: "Job alert emails are currently turned off in your preferences.",
+          not_due_yet: "Your next scheduled job alert is not due yet based on your frequency setting.",
+          no_matches_above_threshold: "No matching jobs scored above your minimum match threshold right now.",
+        };
+        setStatusMsg(reasonMap[res.reason] || "No matching jobs scored above your minimum match threshold right now.");
       }
       await load();
     } catch (err) {

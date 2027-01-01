@@ -3,16 +3,14 @@ Uses pdfplumber (PDF), python-docx (DOCX), spaCy blank PhraseMatcher, and regex/
 """
 import io
 import re
+import threading
 import zipfile
-import docx
-import pdfplumber
-import spacy
-from spacy.matcher import PhraseMatcher
 from app.intelligence.taxonomy import AMBIGUOUS_SHORT_ALIASES, SKILL_TAXONOMY
 
 _NLP = None
 _MATCHER = None
 _TERM_TO_SKILL = {}
+_MATCHER_LOCK = threading.Lock()
 
 EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b")
 PHONE_RE = re.compile(r"(?:\+?\d{1,3}[\s\-]?)?(?:\(?\d{3,5}\)?[\s\-]?)?\d{3,5}[\s\-]?\d{4}")
@@ -43,24 +41,35 @@ def _get_matcher():
     if _MATCHER is not None:
         return _NLP, _MATCHER, _TERM_TO_SKILL
 
-    _NLP = spacy.blank("en")
-    _MATCHER = PhraseMatcher(_NLP.vocab, attr="LOWER")
-    _TERM_TO_SKILL = {}
+    with _MATCHER_LOCK:
+        if _MATCHER is not None:
+            return _NLP, _MATCHER, _TERM_TO_SKILL
 
-    patterns_by_slug = {}
-    for skill in SKILL_TAXONOMY:
-        slug = skill["slug"]
-        terms = [skill["label"]] + [
-            a for a in skill["aliases"] if a.lower() not in AMBIGUOUS_SHORT_ALIASES
-        ]
-        docs = []
-        for t in terms:
-            _TERM_TO_SKILL[t.lower()] = skill
-            docs.append(_NLP.make_doc(t))
-        patterns_by_slug[slug] = docs
+        import spacy
+        from spacy.matcher import PhraseMatcher
 
-    for slug, docs in patterns_by_slug.items():
-        _MATCHER.add(slug, docs)
+        nlp = spacy.blank("en")
+        matcher = PhraseMatcher(nlp.vocab, attr="LOWER")
+        term_to_skill = {}
+
+        patterns_by_slug = {}
+        for skill in SKILL_TAXONOMY:
+            slug = skill["slug"]
+            terms = [skill["label"]] + [
+                a for a in skill["aliases"] if a.lower() not in AMBIGUOUS_SHORT_ALIASES
+            ]
+            docs = []
+            for t in terms:
+                term_to_skill[t.lower()] = skill
+                docs.append(nlp.make_doc(t))
+            patterns_by_slug[slug] = docs
+
+        for slug, docs in patterns_by_slug.items():
+            matcher.add(slug, docs)
+
+        _NLP = nlp
+        _TERM_TO_SKILL = term_to_skill
+        _MATCHER = matcher
 
     return _NLP, _MATCHER, _TERM_TO_SKILL
 
@@ -95,6 +104,8 @@ def extract_text_from_bytes(raw_bytes: bytes, file_type: str):
     """Extract text safely in memory without writing temporary files to disk."""
     warnings = []
     if file_type == "pdf":
+        import pdfplumber
+
         pages_text = []
         with pdfplumber.open(io.BytesIO(raw_bytes)) as pdf:
             page_count = len(pdf.pages)
@@ -104,6 +115,8 @@ def extract_text_from_bytes(raw_bytes: bytes, file_type: str):
                     pages_text.append(txt)
         full_text = "\n".join(pages_text)
     elif file_type == "docx":
+        import docx
+
         document = docx.Document(io.BytesIO(raw_bytes))
         lines = [p.text for p in document.paragraphs if p.text and p.text.strip()]
         for table in document.tables:

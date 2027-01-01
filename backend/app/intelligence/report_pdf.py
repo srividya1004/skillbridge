@@ -1,12 +1,13 @@
 """Generate comprehensive downloadable ATS evaluation PDF reports using ReportLab in memory."""
 import io
-from reportlab.lib import colors
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 
 def build_ats_pdf_report(ats_doc: dict, resume_name: str, user_name: str) -> bytes:
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import getSampleStyleSheet
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4, title="SkillBridge ATS Evaluation Report")
     styles = getSampleStyleSheet()

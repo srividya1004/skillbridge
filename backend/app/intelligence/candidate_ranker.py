@@ -1,6 +1,4 @@
 """Explainable hybrid candidate ranking for consented job seekers (SRD §5.5: 40/40/10/10)."""
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
 
 DEGREE_KEYWORDS = ("b.tech", "b.e", "bachelor", "bsc", "bca", "m.tech", "mca", "mba", "msc", "master", "phd", "degree")
 
@@ -40,6 +38,8 @@ def rank_candidates_for_job(job: dict, candidates: list[dict]) -> list[dict]:
 
     if job_corpus and any(t for t in cand_texts):
         try:
+            from sklearn.feature_extraction.text import TfidfVectorizer
+            from sklearn.metrics.pairwise import cosine_similarity
             vec = TfidfVectorizer(stop_words="english", ngram_range=(1, 2), max_features=2000)
             mat = vec.fit_transform([job_corpus] + cand_texts)
             sims = cosine_similarity(mat[0:1], mat[1:])[0]

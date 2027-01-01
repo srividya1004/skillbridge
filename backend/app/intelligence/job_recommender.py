@@ -5,8 +5,6 @@ marks missing candidate data as 'unknown' (no unsupported credit), and never use
 """
 import re
 from datetime import datetime, timezone
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
 
 RECOMMENDER_VERSION = "1.0.0"
 
@@ -78,6 +76,8 @@ def rank_jobs_for_candidate(jobs: list[dict], profile: dict, analysis_doc: dict 
     cos_scores = [0.0] * len(deduped)
     if cand_text and any(c.strip() for c in corpus):
         try:
+            from sklearn.feature_extraction.text import TfidfVectorizer
+            from sklearn.metrics.pairwise import cosine_similarity
             vec = TfidfVectorizer(stop_words="english", ngram_range=(1, 2), max_features=3000)
             job_mat = vec.fit_transform(corpus)
             cand_vec = vec.transform([cand_text])

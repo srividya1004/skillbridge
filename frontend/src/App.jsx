@@ -34,11 +34,12 @@ import {
 import SeekerOnboardingPage from "./pages/SeekerOnboardingPage";
 
 function ProtectedRoute({ allowedRoles, children }) {
-  const { user, loading } = useAuth();
+  const { user, loading, wakingUp } = useAuth();
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--sb-bg)] text-sm text-[var(--sb-text-muted)]">
-        Checking session...
+      <div className="flex min-h-screen flex-col items-center justify-center gap-2 bg-[var(--sb-bg)] px-4 text-center text-sm text-[var(--sb-text-muted)]">
+        <div className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--sb-blue)] border-t-transparent" aria-hidden="true" />
+        <p>{wakingUp ? "Waking up SkillBridge server (free-tier cold start can take 30–50 seconds)..." : "Checking session..."}</p>
       </div>
     );
   }

@@ -766,7 +766,14 @@ def get_seeker_dashboard():
 
     # 1. Resumes & ATS evaluations
     resume_count = db.resumes.count_documents({"owner_id": uid})
-    ats_docs = list(db.ats_evaluations.find({"owner_id": uid}).sort("created_at", -1).limit(12))
+    ats_docs = list(
+        db.ats_evaluations.find(
+            {"owner_id": uid},
+            {"total_score": 1, "overall_score": 1, "mode": 1, "target_role": 1, "rubric_version": 1, "resume_name": 1, "created_at": 1},
+        )
+        .sort("created_at", -1)
+        .limit(12)
+    )
 
     def _ats_score(d):
         if not d:
@@ -827,8 +834,9 @@ def get_seeker_dashboard():
             "completed_count": done,
             "total_count": len(merged),
         }
-    prog_completed = db.learning_progress.count_documents({"owner_id": uid, "status": "completed"})
-    prog_in_progress = db.learning_progress.count_documents({"owner_id": uid, "status": "in_progress"})
+    prog_rows = list(db.learning_progress.find({"owner_id": uid}, {"status": 1}))
+    prog_completed = sum(1 for r in prog_rows if r.get("status") == "completed")
+    prog_in_progress = sum(1 for r in prog_rows if r.get("status") == "in_progress")
 
     # 4. Assessments
     assess_evidence = _get_assessment_evidence(db, uid)
@@ -838,10 +846,19 @@ def get_seeker_dashboard():
     saved_count = db.saved_jobs.count_documents({"user_id": uid})
     now = datetime.now(timezone.utc)
     active_jobs = list(
-        db.jobs.find({
-            "status": "active",
-            "$or": [{"expires_at": None}, {"expires_at": {"$gt": now}}, {"expires_at": {"$exists": False}}],
-        }).limit(100)
+        db.jobs.find(
+            {
+                "status": "active",
+                "$or": [{"expires_at": None}, {"expires_at": {"$gt": now}}, {"expires_at": {"$exists": False}}],
+            },
+            {
+                "source": 1, "external_id": 1, "title": 1, "company_name": 1, "location": 1,
+                "work_mode": 1, "industry": 1, "description": 1, "required_skills": 1,
+                "experience_level": 1, "min_years": 1, "education_requirement": 1, "posted_at": 1,
+            },
+        )
+        .sort([("updated_at", -1), ("posted_at", -1), ("_id", -1)])
+        .limit(150)
     )
     job_dicts = [
         {
@@ -880,13 +897,18 @@ def get_seeker_dashboard():
         activity.append({"type": "gap", "label": f"Skill gap check for {latest_gap.get('target_role') or 'role'}", "at": latest_gap["created_at"].isoformat() if latest_gap.get("created_at") else None})
     if roadmaps:
         activity.append({"type": "roadmap", "label": f"Roadmap updated for {roadmaps[0].get('target_role')}", "at": roadmaps[0]["created_at"].isoformat() if roadmaps[0].get("created_at") else None})
-    latest_assess = db.assessment_attempts.find_one({"owner_id": uid, "status": "completed"}, sort=[("completed_at", -1)])
+    latest_assess = db.assessment_attempts.find_one(
+        {"owner_id": uid, "status": "completed"},
+        {"skill": 1, "score_pct": 1, "completed_at": 1},
+        sort=[("completed_at", -1)],
+    )
     if latest_assess:
         activity.append({"type": "assessment", "label": f"Completed {latest_assess.get('skill')} assessment ({latest_assess.get('score_pct')}%)", "at": latest_assess["completed_at"].isoformat() if latest_assess.get("completed_at") else None})
     activity.sort(key=lambda x: x.get("at") or "", reverse=True)
 
     return ok({
         "onboarding_completed": bool(profile.get("onboarding_completed", False)),
+        "visibility": bool(profile.get("visibility", False)),
         "skills_count": len(profile.get("skills") or []),
         "resume_count": resume_count,
         "latest_ats": {

@@ -288,8 +288,18 @@ def generate_job_alerts_for_user(db, user_doc: dict, force: bool = False, dry_ru
     active_jobs = list(
         db.jobs.find({
             "status": "active",
-            "$or": [{"posted_at": {"$gte": fresh_cutoff}}, {"source": "internal"}],
-        }).sort("posted_at", -1).limit(80)
+            "$and": [
+                {"$or": [{"expires_at": None}, {"expires_at": {"$gt": now}}, {"expires_at": {"$exists": False}}]},
+                {"$or": [
+                    {"source": "internal"},
+                    {"posted_at": {"$gte": fresh_cutoff}},
+                    {"$and": [
+                        {"$or": [{"posted_at": None}, {"posted_at": {"$exists": False}}]},
+                        {"updated_at": {"$gte": fresh_cutoff}},
+                    ]},
+                ]},
+            ],
+        }).sort([("updated_at", -1), ("posted_at", -1), ("_id", -1)]).limit(250)
     )
     if not active_jobs:
         return {"matched": 0, "enqueued": False, "reason": "no_active_jobs"}
@@ -333,7 +343,7 @@ def generate_job_alerts_for_user(db, user_doc: dict, force: bool = False, dry_ru
     day_str = now.strftime("%Y-%m-%d")
     dedupe = f"job_alert:{uid}:{day_str}"
     top_names = ", ".join(m["title"] for m in matches[:2])
-    create_in_app_notification(
+    in_app_created = create_in_app_notification(
         db,
         uid,
         "job_alert",
@@ -389,7 +399,15 @@ def generate_job_alerts_for_user(db, user_doc: dict, force: bool = False, dry_ru
         {"user_id": uid},
         {"$set": {"last_job_alert_at": now, "updated_at": now}},
     )
-    return {"matched": len(matches), "enqueued": enqueued, "outbox": outbox_stats}
+    deduplicated = (not in_app_created) and (not enqueued)
+    return {
+        "matched": len(matches),
+        "enqueued": enqueued,
+        "in_app_created": in_app_created,
+        "deduplicated": deduplicated,
+        "reason": "already_notified_today" if deduplicated else "matched",
+        "outbox": outbox_stats,
+    }
 
 
 def dispatch_scheduled_job_alerts(db, max_users: int = 25, dry_run: bool = False) -> dict:

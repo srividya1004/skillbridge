@@ -60,6 +60,7 @@ export default function AuthPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(() => searchParams.get("oauth_error") || "");
   const [submitting, setSubmitting] = useState(false);
+  const [wakingUp, setWakingUp] = useState(false);
   const [providers, setProviders] = useState(null);
 
   const { login, register } = useAuth();
@@ -81,6 +82,8 @@ export default function AuthPage() {
     e.preventDefault();
     setError("");
     setSubmitting(true);
+    setWakingUp(false);
+    const wakeTimer = setTimeout(() => setWakingUp(true), 3500);
     try {
       let loggedUser;
       if (mode === "login") {
@@ -103,6 +106,8 @@ export default function AuthPage() {
     } catch (err) {
       setError(err.message || "Authentication failed.");
     } finally {
+      clearTimeout(wakeTimer);
+      setWakingUp(false);
       setSubmitting(false);
     }
   };
@@ -378,11 +383,18 @@ export default function AuthPage() {
 
             <Button type="submit" size="lg" className="w-full" disabled={submitting}>
               {submitting
-                ? "Please wait..."
+                ? wakingUp
+                  ? "Waking up server..."
+                  : "Please wait..."
                 : mode === "login"
                 ? "Sign in"
                 : "Create account"}
             </Button>
+            {submitting && wakingUp && (
+              <p className="text-center text-xs text-[var(--sb-text-muted)]" role="status">
+                Connecting to the SkillBridge backend — free-tier cold starts can take 30–50 seconds.
+              </p>
+            )}
           </form>
 
           <div className="mt-5 space-y-4">

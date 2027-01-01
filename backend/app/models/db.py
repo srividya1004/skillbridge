@@ -1,5 +1,8 @@
+import threading
 from pymongo import ASCENDING, DESCENDING, MongoClient
 from pymongo.errors import PyMongoError
+
+_INDEX_LOCK = threading.Lock()
 
 
 def create_mongo_client(uri: str):
@@ -28,10 +31,27 @@ def check_db_health(client, db_name: str):
         return False, f"database unreachable: {type(exc).__name__}"
 
 
+SCHEMA_VERSION = "2027-01-01-v1"
+
+
 def ensure_indexes(db):
     """Create required unique and query indexes for Stage 1 collections."""
     if db is None:
         return
+    if db.app_metadata.find_one({"_id": "schema_init", "version": SCHEMA_VERSION}, {"_id": 1}):
+        return
+    with _INDEX_LOCK:
+        if db.app_metadata.find_one({"_id": "schema_init", "version": SCHEMA_VERSION}, {"_id": 1}):
+            return
+        _ensure_indexes_unlocked(db)
+        db.app_metadata.update_one(
+            {"_id": "schema_init"},
+            {"$set": {"version": SCHEMA_VERSION}},
+            upsert=True,
+        )
+
+
+def _ensure_indexes_unlocked(db):
 
     # users
     db.users.create_index([("email_normalized", ASCENDING)], unique=True, name="uniq_email_normalized")

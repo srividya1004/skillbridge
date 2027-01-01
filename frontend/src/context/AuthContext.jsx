@@ -6,14 +6,17 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [wakingUp, setWakingUp] = useState(false);
 
   const refreshUser = useCallback(async () => {
     if (!document.cookie.includes("sb_csrf=")) {
       setUser(null);
       setMemoryCsrfToken("");
       setLoading(false);
+      setWakingUp(false);
       return null;
     }
+    const timer = setTimeout(() => setWakingUp(true), 3500);
     try {
       const data = await apiRequest("/auth/me");
       setUser(data.user);
@@ -24,6 +27,8 @@ export function AuthProvider({ children }) {
       setMemoryCsrfToken("");
       return null;
     } finally {
+      clearTimeout(timer);
+      setWakingUp(false);
       setLoading(false);
     }
   }, []);
@@ -56,7 +61,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, refreshUser }}>
+    <AuthContext.Provider value={{ user, loading, wakingUp, login, register, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );
