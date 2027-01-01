@@ -198,6 +198,17 @@
   - Controlled Brevo transactional email delivery verified (`201 Created` via `/v3/smtp/email` using an authorized test account; provider acceptance is distinct from confirmed human inbox placement).
   - Manually accessible `res-finmod-cfi` verified as `access_type: "free_preview"` (`paid_note`: free articles/templates; full FMVA program is paid; automated HTTP `GET` returns `403` bot-protection).
   - External Gemini remains disabled by default (`GEMINI_EXTERNAL_ENABLED=false`, `local_sie` active); Speech-to-Text and Text-to-Speech passed manual production verification in Chrome on HTTPS; Google OAuth branding approval remains the only pending manual item.
+
+## 16. Performance Optimization & Job Alert Consistency (1 Jan 2027, Commit `65e6eda`)
+- **Backend Regression (`pytest`)**: **`52 passed, 0 failed`** (`108.94s`), including `test_job_alerts_external_updated_at_expiry_missing_and_dedupe` (verifying external `posted_at: None` + recent `updated_at`, stale `>30d`, expired `expires_at <= now`, missing timestamps, `dry_run=True` with 0 DB writes/emails, and same-day deduplication).
+- **Frontend Lint & Build**: `npm run lint` (`0` errors, `2` pre-existing context warnings) and `npm run build` (`1m 1s`) passed; added `3.5s` backend-wakeup feedback in `AuthContext.jsx`, `App.jsx`, `AuthPage.jsx`, and `RoleDashboards.jsx`, and removed duplicate `/users/me/profile` mount fetch from `SeekerDashboard`.
+- **Startup & Lazy NLP/ML Measurements (`measure_nlp_perf.py`)**:
+  - Local `import app`: **`47,202 ms` → `1,206 ms`** (`97.4%` faster); Flask boot RSS: **`212.4–222.1 MB` → `53.1 MB`** (`rss_before_nlp: 63.8 MB` → `rss_after_nlp: 114.6 MB` on first NLP use, `first_use_nlp: 11,621 ms`, `warm_nlp: 0 ms`; thread-safe `_MATCHER_LOCK` & `_INDEX_LOCK` + `SCHEMA_VERSION` guard).
+- **Hosted Production Verification (`https://skillbridge-kohl-six.vercel.app`, Commit `65e6eda`, GitHub CI `success`)**:
+  - `/health/ready`: first hit **`3,591 ms`**, warm **`1,010 ms`**.
+  - Warm Login (`/auth/login`): **`2,143 ms`**; Warm `/auth/me`: **`1,031 ms`**; First-use ML `/users/me/dashboard` (lazy-loading `scikit-learn`): **`13,918 ms`**.
+  - Job Explorer vs. Job Alerts Consistency: `Job Explorer recommendations=30`, `Dashboard top_jobs=3` (top Jooble match `score=52.29`, `posted_at=None`, `updated_at=2026-12-25T18:09:02.293000`), Alert Run #1 (`email disabled`): `matched=5`, `reason=matched`, `outbox=['unsubscribed']`, Alert Run #2 (same day): `matched=5`, `deduplicated=True`, `reason=already_notified_today`.
+  - Google Search Console meta tag preserved on `/`.
 - **Bounded Local Concurrency & Memory (`stage7c_perf_concurrency.py`)**:
   - `6` concurrent multi-role sessions (`job_seeker` + `recruiter`) against local Flask (`127.0.0.1:5000`) + Atlas `skillbridge_dev`: completed in `1.41s`, `p50=1069ms`, `max=1397ms`, `0` failures, `dry_run` cron dispatch `200`, Flask RSS memory `42.8 MB` (within Render Free `512 MB` limit).
 - **Database Catalog & Link Audit (`skillbridge_dev`)**: `7` reviewed multi-industry assessment skills (`digital marketing`, `financial modeling`, `java`, `javascript`, `python`, `sql`, `talent acquisition`) and `34` active learning resources with `0` non-HTTPS URLs.
