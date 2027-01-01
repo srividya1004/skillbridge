@@ -51,7 +51,7 @@ def _pkce_challenge(verifier: str) -> str:
     return base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
 
 
-def build_google_auth_url(db, role: str, mode: str) -> str:
+def build_google_auth_url(db, role: str, mode: str, next_path: str = "") -> str:
     """Create a single-use OIDC state + PKCE challenge and return the Google consent URL."""
     cfg = current_app.config
     raw_state = secrets.token_urlsafe(32)
@@ -65,6 +65,7 @@ def build_google_auth_url(db, role: str, mode: str) -> str:
         "code_verifier": code_verifier,
         "role": role,
         "mode": mode,
+        "next_path": next_path,
         "used": False,
         "created_at": now,
         "expires_at": now + timedelta(minutes=10),

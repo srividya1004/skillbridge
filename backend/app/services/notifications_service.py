@@ -2,7 +2,7 @@ import hashlib
 import html
 import secrets
 from datetime import datetime, timedelta, timezone
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode, urlparse
 from flask import current_app
 from pymongo.errors import DuplicateKeyError
 
@@ -10,6 +10,37 @@ from app.intelligence.job_recommender import deduplicate_jobs, rank_jobs_for_can
 from app.services.email_brevo import render_skillbridge_email, send_transactional_email
 
 
+def _is_safe_https_url(raw_url: str | None) -> str | None:
+    candidate = str(raw_url or "").strip()
+    if not candidate or any(ch.isspace() for ch in candidate):
+        return None
+    try:
+        parsed = urlparse(candidate)
+    except ValueError:
+        return None
+    if parsed.scheme.lower() != "https" or not parsed.netloc or "." not in parsed.netloc:
+        return None
+    return candidate
+
+
+def _resolve_job_alert_links(job: dict, public_url: str, now: datetime) -> tuple[str | None, str | None, str]:
+    exp = job.get("expires_at")
+    if isinstance(exp, datetime):
+        exp_utc = exp if exp.tzinfo is not None else exp.replace(tzinfo=timezone.utc)
+        if exp_utc <= now:
+            return None, None, "expired"
+
+    if str(job.get("source") or "internal") == "internal":
+        jid = quote(str(job.get("id") or ""), safe="")
+        if not jid:
+            return None, None, "unavailable"
+        deep_link = f"{public_url}/seeker/jobs?job_id={jid}"
+        return deep_link, deep_link, "internal"
+
+    ext_url = _is_safe_https_url(job.get("apply_url")) or _is_safe_https_url(job.get("source_url"))
+    if ext_url:
+        return ext_url, ext_url, "external"
+    return None, None, "unavailable"
 def _hash_unsub(raw_token: str) -> str:
     return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
 
@@ -320,6 +351,8 @@ def generate_job_alerts_for_user(db, user_doc: dict, force: bool = False, dry_ru
             "min_years": j.get("min_years"),
             "education_requirement": j.get("education_requirement", ""),
             "apply_url": j.get("apply_url", ""),
+            "source_url": j.get("source_url", ""),
+            "expires_at": j.get("expires_at"),
             "posted_at": j.get("posted_at"),
         }
         for j in active_jobs
@@ -360,15 +393,35 @@ def generate_job_alerts_for_user(db, user_doc: dict, force: bool = False, dry_ru
         public_url = (cfg.get("APP_PUBLIC_URL") or "https://skillbridge-kohl-six.vercel.app").rstrip("/")
         items_html = []
         for m in matches:
-            raw_url = str(m.get("apply_url") or "").strip()
-            job_link = raw_url if raw_url.startswith("https://") else f"{public_url}/seeker/jobs"
-            items_html.append(
-                f'<li style="margin-bottom:10px;">'
-                f'<a href="{html.escape(job_link, quote=True)}" style="color:#06628E;font-weight:600;text-decoration:none;">'
-                f'{html.escape(m["title"])}</a> — {html.escape(m.get("company_name") or "Company")} '
-                f'({html.escape(m.get("location") or "Location not specified")}) · <strong>{m.get("match_score")}% match</strong>'
-                f'</li>'
-            )
+            title_url, apply_link, link_kind = _resolve_job_alert_links(m, public_url, now)
+            safe_title = html.escape(m.get("title") or "Job Opportunity")
+            safe_company = html.escape(m.get("company_name") or "Company")
+            safe_loc = html.escape(m.get("location") or "Location not specified")
+            score_val = m.get("match_score")
+            if title_url and apply_link:
+                esc_title_url = html.escape(title_url, quote=True)
+                esc_apply_url = html.escape(apply_link, quote=True)
+                btn_label = "View &amp; Apply Now" if link_kind == "internal" else "Apply Now"
+                items_html.append(
+                    f'<li style="margin-bottom:14px;list-style:none;padding:12px;border:1px solid #E2E8F0;border-radius:10px;">'
+                    f'<div><a href="{esc_title_url}" style="color:#06628E;font-weight:600;font-size:15px;text-decoration:none;">'
+                    f'{safe_title}</a></div>'
+                    f'<div style="font-size:13px;color:#475569;margin-top:4px;">'
+                    f'{safe_company} ({safe_loc}) &middot; <strong>{score_val}% match</strong></div>'
+                    f'<div style="margin-top:8px;">'
+                    f'<a href="{esc_apply_url}" style="display:inline-block;padding:6px 14px;background:#087DB4;color:#FFFFFF;'
+                    f'font-size:12px;font-weight:600;border-radius:6px;text-decoration:none;">{btn_label}</a>'
+                    f'</div></li>'
+                )
+            else:
+                items_html.append(
+                    f'<li style="margin-bottom:14px;list-style:none;padding:12px;border:1px solid #E2E8F0;border-radius:10px;">'
+                    f'<div style="color:#0F172A;font-weight:600;font-size:15px;">{safe_title}</div>'
+                    f'<div style="font-size:13px;color:#475569;margin-top:4px;">'
+                    f'{safe_company} ({safe_loc}) &middot; <strong>{score_val}% match</strong></div>'
+                    f'<div style="font-size:12px;color:#94A3B8;margin-top:6px;">Direct application link unavailable or expired.</div>'
+                    f'</li>'
+                )
         unsub_url = f"{public_url}/api/v1/notifications/unsubscribe?{urlencode({'token': prefs.get('unsubscribe_token', '')})}"
         body = (
             f"<p>Hi {html.escape(user_doc.get('name') or 'there')},</p>"

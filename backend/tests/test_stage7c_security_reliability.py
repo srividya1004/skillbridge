@@ -361,3 +361,110 @@ def test_job_alerts_external_updated_at_expiry_missing_and_dedupe(monkeypatch):
         assert res2["matched"] == 1 and res2["deduplicated"] is True and res2["reason"] == "already_notified_today"
     assert len(brevo_calls) == 1
 
+
+def test_job_alert_email_links_external_internal_and_missing_html(monkeypatch):
+    db = mongomock.MongoClient().db
+    app = create_app("testing", db_override=db)
+    app.config["APP_PUBLIC_URL"] = "https://skillbridge-kohl-six.vercel.app"
+
+    now = datetime.now(timezone.utc)
+    uid = db.users.insert_one({
+        "name": "EmailLinks Seeker",
+        "email": "email_links@example.com",
+        "email_normalized": "email_links@example.com",
+        "role": "job_seeker",
+        "status": "active",
+        "created_at": now,
+    }).inserted_id
+    db.job_seeker_profiles.insert_one({
+        "user_id": uid,
+        "skills": ["Python", "Flask", "SQL"],
+        "target_roles": ["Backend Engineer"],
+        "preferred_locations": ["Bengaluru"],
+    })
+    get_or_create_preferences(db, uid)
+    db.notification_preferences.update_one(
+        {"user_id": uid},
+        {"$set": {"job_alerts_email": True, "job_alert_frequency": "daily", "min_match_score": 10}},
+    )
+
+    internal_id = ObjectId()
+    db.jobs.insert_many([
+        {
+            "_id": ObjectId(),
+            "source": "jooble_india",
+            "external_id": "ext-link-1",
+            "title": "External Python Engineer",
+            "company_name": "ExtCo",
+            "location": "Bengaluru",
+            "required_skills": ["Python", "Flask", "SQL"],
+            "source_url": "https://in.jooble.org/desc/98765",
+            "status": "active",
+            "posted_at": None,
+            "updated_at": now - timedelta(days=1),
+            "expires_at": now + timedelta(days=10),
+        },
+        {
+            "_id": internal_id,
+            "source": "internal",
+            "external_id": f"int-{internal_id}",
+            "title": "Internal Flask Engineer",
+            "company_name": "IntCo",
+            "location": "Bengaluru",
+            "required_skills": ["Python", "Flask", "SQL"],
+            "status": "active",
+            "posted_at": now - timedelta(days=1),
+        },
+        {
+            "_id": ObjectId(),
+            "source": "jooble_india",
+            "external_id": "ext-bad-1",
+            "title": "Unsafe <script>Python</script> Role",
+            "company_name": "BadCo",
+            "location": "Bengaluru",
+            "required_skills": ["Python", "SQL"],
+            "source_url": "http://insecure.example.com/job",
+            "status": "active",
+            "posted_at": None,
+            "updated_at": now - timedelta(days=1),
+            "expires_at": now + timedelta(days=10),
+        },
+    ])
+
+    captured_html = []
+    monkeypatch.setattr(
+        "app.services.notifications_service.send_transactional_email",
+        lambda to_email, to_name, subject, html_content, **kw: captured_html.append(html_content) or (True, "msg-links", ""),
+    )
+
+    with app.app_context():
+        user_doc = db.users.find_one({"_id": uid})
+        res = generate_job_alerts_for_user(db, user_doc, force=True)
+
+    assert res["matched"] == 3 and len(captured_html) == 1
+    body = captured_html[0]
+    assert 'href="https://in.jooble.org/desc/98765"' in body
+    assert ">Apply Now</a>" in body
+    assert f'href="https://skillbridge-kohl-six.vercel.app/seeker/jobs?job_id={internal_id}"' in body
+    assert ">View &amp; Apply Now</a>" in body
+    assert "http://insecure.example.com/job" not in body
+    assert "Direct application link unavailable or expired." in body
+    assert "<script>" not in body
+    assert "&lt;script&gt;Python&lt;/script&gt;" in body
+    assert "/api/v1/notifications/unsubscribe?token=" in body
+
+
+def test_google_oauth_next_path_validation():
+    from app.api.auth import _sanitize_next_path
+
+    assert _sanitize_next_path("/seeker/jobs?job_id=6789abcd", "job_seeker") == "/seeker/jobs?job_id=6789abcd"
+    assert _sanitize_next_path("/recruiter/jobs", "recruiter") == "/recruiter/jobs"
+    assert _sanitize_next_path("/admin/users", "admin") == "/admin/users"
+    # Reject cross-origin, protocol-relative, backslash, auth loops, and cross-role paths
+    assert _sanitize_next_path("https://evil.com/phish", "job_seeker") == ""
+    assert _sanitize_next_path("//evil.com/phish", "job_seeker") == ""
+    assert _sanitize_next_path("/\\evil.com", "job_seeker") == ""
+    assert _sanitize_next_path("/auth?mode=login", "job_seeker") == ""
+    assert _sanitize_next_path("/admin/users", "job_seeker") == ""
+    assert _sanitize_next_path("/seeker/jobs", "recruiter") == ""
+

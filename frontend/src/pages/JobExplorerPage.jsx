@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
   Bookmark,
@@ -93,6 +93,8 @@ function formatDateLabel(job) {
 
 export default function JobExplorerPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const deepJobId = searchParams.get("job_id") || "";
   const [tab, setTab] = useState("recommended");
   const [resumes, setResumes] = useState([]);
   const [selectedResumeId, setSelectedResumeId] = useState("");
@@ -166,6 +168,20 @@ export default function JobExplorerPage() {
   useEffect(() => {
     fetchJobs(false);
   }, [tab, selectedResumeId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!deepJobId) return;
+    const match = jobs.find((j) => j.id === deepJobId);
+    if (match) {
+      setSelectedJob(match);
+      return;
+    }
+    apiRequest(`/jobs/${encodeURIComponent(deepJobId)}`)
+      .then((d) => {
+        if (d?.job) setSelectedJob(d.job);
+      })
+      .catch(() => {});
+  }, [deepJobId, jobs]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();

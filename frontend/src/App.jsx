@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
@@ -35,6 +35,7 @@ import SeekerOnboardingPage from "./pages/SeekerOnboardingPage";
 
 function ProtectedRoute({ allowedRoles, children }) {
   const { user, loading, wakingUp } = useAuth();
+  const location = useLocation();
   if (loading) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-2 bg-[var(--sb-bg)] px-4 text-center text-sm text-[var(--sb-text-muted)]">
@@ -43,7 +44,11 @@ function ProtectedRoute({ allowedRoles, children }) {
       </div>
     );
   }
-  if (!user) return <Navigate to="/auth?mode=login" replace />;
+  if (!user) {
+    const returnTo = `${location.pathname}${location.search}`;
+    const target = returnTo && returnTo !== "/" ? `/auth?mode=login&next=${encodeURIComponent(returnTo)}` : "/auth?mode=login";
+    return <Navigate to={target} replace />;
+  }
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     const fallback =
       user.role === "recruiter" ? "/recruiter" : user.role === "admin" ? "/admin" : "/seeker";

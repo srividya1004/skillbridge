@@ -99,7 +99,17 @@ export default function AuthPage() {
             : {}),
         });
       }
-      if (loggedUser.role === "recruiter") navigate("/recruiter");
+      const safeNext = (() => {
+        const raw = searchParams.get("next") || "";
+        if (!raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\") || raw.startsWith("/auth")) return "";
+        if (loggedUser.role === "job_seeker" && (raw.startsWith("/seeker") || raw.startsWith("/notifications"))) return raw;
+        if (loggedUser.role === "recruiter" && (raw.startsWith("/recruiter") || raw.startsWith("/notifications"))) return raw;
+        if (loggedUser.role === "admin" && (raw.startsWith("/admin") || raw.startsWith("/notifications"))) return raw;
+        return "";
+      })();
+
+      if (safeNext) navigate(safeNext, { replace: true });
+      else if (loggedUser.role === "recruiter") navigate("/recruiter");
       else if (loggedUser.role === "admin") navigate("/admin");
       else if (!loggedUser.profile?.onboarding_completed) navigate("/seeker/onboarding");
       else navigate("/seeker");
@@ -413,7 +423,9 @@ export default function AuthPage() {
               disabled={!googleConfigured}
               onClick={() => {
                 if (googleConfigured) {
-                  window.location.href = `/api/v1/auth/google/start?role=${encodeURIComponent(role)}&mode=${encodeURIComponent(mode)}`;
+                  const nextParam = searchParams.get("next") || "";
+                  const nextQuery = nextParam ? `&next=${encodeURIComponent(nextParam)}` : "";
+                  window.location.href = `/api/v1/auth/google/start?role=${encodeURIComponent(role)}&mode=${encodeURIComponent(mode)}${nextQuery}`;
                 }
               }}
             >

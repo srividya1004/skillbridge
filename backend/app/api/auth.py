@@ -251,6 +251,21 @@ def me():
     return ok({"user": _serialize_user(db, g.current_user), "csrf_token": g.session_csrf})
 
 
+def _sanitize_next_path(raw_next: str, role_val: str = "") -> str:
+    val = str(raw_next or "").strip()
+    if not val or not val.startswith("/") or val.startswith("//") or "\\" in val or val.startswith("/auth"):
+        return ""
+    if not role_val:
+        return val if len(val) <= 200 else ""
+    if role_val == "job_seeker" and (val.startswith("/seeker") or val.startswith("/notifications")):
+        return val[:200]
+    if role_val == "recruiter" and (val.startswith("/recruiter") or val.startswith("/notifications")):
+        return val[:200]
+    if role_val == "admin" and (val.startswith("/admin") or val.startswith("/notifications")):
+        return val[:200]
+    return ""
+
+
 @auth_bp.get("/google/start")
 @rate_limit("auth_oauth")
 def google_start():
@@ -275,7 +290,9 @@ def google_start():
     if mode not in ("login", "register"):
         mode = "login"
 
-    auth_url = build_google_auth_url(db, role, mode)
+    raw_next = clean_str(request.args.get("next") or "", max_len=200)
+    next_path = _sanitize_next_path(raw_next)
+    auth_url = build_google_auth_url(db, role, mode, next_path=next_path)
     if request.args.get("format") == "json":
         return ok({"auth_url": auth_url})
     return redirect(auth_url, code=302)
@@ -390,7 +407,8 @@ def google_callback():
         prof = db.job_seeker_profiles.find_one({"user_id": user_doc["_id"]}) or {}
         dest = "/seeker" if prof.get("onboarding_completed") else "/seeker/onboarding"
 
-    resp = redirect(f"{public_url}{dest}", code=302)
+    safe_next = _sanitize_next_path(state_doc.get("next_path", ""), role_val)
+    resp = redirect(f"{public_url}{safe_next or dest}", code=302)
     _attach_auth_cookies(resp, raw_token, csrf_token, expires_at)
     return resp
 
