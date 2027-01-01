@@ -24,7 +24,7 @@ SkillBridge is a privacy-first, AI-assisted career intelligence and recruitment 
 - [x] **Deployment & Concurrency (F21, F22)**: Same-origin Vercel `/api/*` proxy, MongoDB Atlas isolation (`skillbridge_dev` vs `skillbridge_pilot` via `skillbridge_prod_user`), security headers, rate limiting, and `51/51` automated tests.
 
 ## Known Limitations & Pending Manual Items
-1. **Google OAuth Branding Approval**: Public publishing is submitted; Google branding verification remains pending.
+1. **Google OAuth Branding Appeal**: Branding appeal submitted on **1 January 2027** and currently **under review** by Google.
 2. **Voice Assistant (Verified)**: Speech-to-Text and Text-to-Speech were manually verified in Chrome on production HTTPS (`https://skillbridge-kohl-six.vercel.app`).
 3. **External Gemini Disabled by Default**: `GEMINI_EXTERNAL_ENABLED=false` preserves `local_sie` until verified 18+ age and non-EEA/UK/CH eligibility or a paid/zero-retention tier is established.
 4. **Free-Tier Hosting & Bounded Concurrency**: Render Free (`512 MB` RAM, 1 Gunicorn worker / 4 threads, 15-min idle sleep), MongoDB Atlas M0 (`512 MB`), Jooble (`100/day`), Brevo (`280/day` pilot cap). Lazy NLP/ML loading reduced local app import from `47.2s` → `1.2s` (`53.1 MB` boot RSS, `114.6 MB` after first NLP use); hosted `/health/ready` first hit `3,591 ms` / warm `1,010 ms`, warm login `2,143 ms`, warm `/auth/me` `1,031 ms`, and first-use ML `/users/me/dashboard` `13,918 ms` (subsequent warm hits avoid ML import cost). Local bounded `6`-request 3-role concurrency smoke (`1.39s`, `222.1 MB` RSS) does not imply unlimited multi-user capacity.
